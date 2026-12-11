@@ -619,6 +619,525 @@
       to { transform: rotate(1.3deg) translateY(5px); }
     }
 
+    /* ================= MAIS AÇÃO: PULOS, PIRUETAS, TREINO ================= */
+
+    .penguh-character.is-jumping {
+      animation: penguh-jump .48s ease-in-out infinite alternate;
+    }
+
+    .penguh-character.is-spinning {
+      animation: penguh-spin .72s ease-in-out infinite;
+    }
+
+    .penguh-character.is-working-out {
+      animation: penguh-workout .5s ease-in-out infinite alternate;
+    }
+
+    .penguh-character.is-patting {
+      animation: penguh-pat .34s ease-in-out infinite alternate;
+    }
+
+    .penguh-character.is-struggling {
+      animation: penguh-struggle .16s linear infinite;
+    }
+
+    @keyframes penguh-jump {
+      0% { transform: translateX(-50%) translateY(0) rotate(-4deg) scaleY(.92); }
+      55% { transform: translateX(-50%) translateY(-52px) rotate(5deg) scaleY(1.04); }
+      100% { transform: translateX(-50%) translateY(0) rotate(-4deg) scaleY(.92); }
+    }
+
+    @keyframes penguh-spin {
+      0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      45% { transform: translateX(-50%) translateY(-38px) rotate(190deg); }
+      100% { transform: translateX(-50%) translateY(0) rotate(360deg); }
+    }
+
+    @keyframes penguh-workout {
+      from { transform: translateX(-50%) translateY(0) scaleY(1) rotate(-3deg); }
+      to { transform: translateX(-50%) translateY(14px) scaleY(.82) rotate(3deg); }
+    }
+
+    @keyframes penguh-pat {
+      from { transform: translateX(-50%) rotate(-9deg) translateY(0); }
+      to { transform: translateX(-50%) rotate(9deg) translateY(7px); }
+    }
+
+    @keyframes penguh-struggle {
+      0% { transform: translateX(calc(-50% - 4px)) rotate(-3deg); }
+      50% { transform: translateX(calc(-50% + 4px)) rotate(3deg) translateY(-3px); }
+      100% { transform: translateX(calc(-50% - 4px)) rotate(-3deg); }
+    }
+
+    /* ================= CAMA (ROTINA DE DORMIR) ================= */
+
+    .penguh-bed {
+      position: absolute;
+      z-index: 5;
+      bottom: 22px;
+      left: 62%;
+      width: 246px;
+      height: 112px;
+      transform: translateX(-50%) translateY(46px) scale(.8);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .65s cubic-bezier(.2, 1.5, .4, 1), opacity .45s ease, visibility .45s;
+      filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .3));
+    }
+
+    .penguh-bed.is-visible {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .penguh-bed.is-instant {
+      transition: none;
+    }
+
+    .penguh-bed svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .penguh-bed.is-squashing svg {
+      animation: penguh-bed-squash .5s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+
+    @keyframes penguh-bed-squash {
+      0%, 100% { transform: scaleY(1); }
+      45% { transform: scaleY(.84); }
+      70% { transform: scaleY(1.05); }
+    }
+
+    /* Cobertor por cima dele quando deitado. */
+    .penguh-bed-cover {
+      position: absolute;
+      z-index: 8;
+      bottom: 38px;
+      left: 62%;
+      width: 178px;
+      height: 54px;
+      border: 3px solid var(--penguh-dark);
+      border-radius: 18px 18px 14px 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #42a5f5 0 26px,
+        #1e88e5 26px 52px
+      );
+      box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+      transform: translateX(-38%) translateY(24px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .55s ease, opacity .4s ease, visibility .4s;
+    }
+
+    .penguh-bed-cover.is-visible {
+      transform: translateX(-38%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Ele em cima da cama: pulando ou deitado. */
+    .penguh-character.is-on-bed {
+      bottom: 74px;
+      transition: left 1.2s ease-in-out, bottom .55s ease;
+    }
+
+    .penguh-character.is-bed-jumping {
+      animation: penguh-bed-jump .52s ease-in-out infinite;
+    }
+
+    @keyframes penguh-bed-jump {
+      0%, 100% { transform: translateX(-50%) translateY(6px) rotate(-5deg) scaleY(.9); }
+      45% { transform: translateX(-50%) translateY(-74px) rotate(6deg) scaleY(1.05); }
+      70% { transform: translateX(-50%) translateY(-30px) rotate(-3deg); }
+    }
+
+    .penguh-character.is-lying {
+      bottom: 56px;
+      transform: translateX(-58%) rotate(-17deg);
+      transition: left 1.2s ease-in-out, bottom .6s ease, transform .6s ease;
+      animation: penguh-lying-sleep 2.8s ease-in-out infinite;
+    }
+
+    @keyframes penguh-lying-sleep {
+      0%, 100% { transform: translateX(-58%) translateY(0) rotate(-17deg); }
+      50% { transform: translateX(-58%) translateY(4px) rotate(-14deg); }
+    }
+
+    /* Fogo na cama (acordou irritado). */
+    .penguh-bed .penguh-bed-flames {
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .penguh-bed.is-burning .penguh-bed-flames {
+      opacity: 1;
+    }
+
+    .penguh-bed .penguh-flame {
+      transform-origin: 50% 100%;
+      animation: penguh-flame-flicker .32s ease-in-out infinite alternate;
+    }
+
+    .penguh-bed .penguh-flame.f2 { animation-duration: .24s; animation-delay: -.1s; }
+    .penguh-bed .penguh-flame.f3 { animation-duration: .4s; animation-delay: -.2s; }
+    .penguh-bed .penguh-flame.f4 { animation-duration: .28s; animation-delay: -.05s; }
+
+    @keyframes penguh-flame-flicker {
+      from { transform: scaleY(.82) rotate(-3deg); }
+      to { transform: scaleY(1.18) rotate(3deg); }
+    }
+
+    .penguh-bed.is-burning {
+      filter: drop-shadow(0 0 26px rgba(243, 156, 18, .85)) saturate(1.5);
+    }
+
+    .penguh-bed.is-burned {
+      filter: grayscale(.92) brightness(.42);
+    }
+
+    .penguh-bed.is-burned .penguh-blanket {
+      fill: #263238;
+    }
+
+    .penguh-bed.is-burned .penguh-pillow {
+      fill: #546e7a;
+    }
+
+    /* ================= ESCURO + METRALHADORA =================
+       Clicou demais no derretimento? Ele volta armado. */
+
+    .penguh-darkness {
+      position: absolute;
+      z-index: 14;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 60%,
+        rgba(0, 0, 0, .18) 0 130px,
+        rgba(0, 0, 0, .88) 320px,
+        rgba(0, 0, 0, .97) 100%
+      );
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .8s ease, visibility .8s;
+    }
+
+    .penguh-darkness.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .penguh-gunman {
+      position: absolute;
+      z-index: 17;
+      bottom: 24px;
+      left: 50%;
+      width: 218px;
+      height: 238px;
+      transform: translateX(-50%) translateY(30px) scale(.92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .7s cubic-bezier(.2, 1.4, .4, 1), opacity .6s ease, visibility .6s;
+    }
+
+    .penguh-gunman.is-visible {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .penguh-gunman-body {
+      position: absolute;
+      inset: 0;
+    }
+
+    .penguh-gunman-body svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      /* Silhueta: só o contorno dele no escuro. */
+      filter: brightness(0) drop-shadow(0 0 18px rgba(79, 195, 247, .35));
+    }
+
+    /* Olhos brilhando no escuro. */
+    .penguh-gunman-eyes {
+      position: absolute;
+      top: 24%;
+      left: 50%;
+      width: 74px;
+      height: 14px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .penguh-gunman-eyes::before,
+    .penguh-gunman-eyes::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ff5252;
+      box-shadow: 0 0 14px 4px rgba(255, 82, 82, .85);
+      animation: penguh-eyes-glow 1.1s ease-in-out infinite alternate;
+    }
+
+    .penguh-gunman-eyes::before { left: 6px; }
+    .penguh-gunman-eyes::after { right: 6px; }
+
+    @keyframes penguh-eyes-glow {
+      from { opacity: .65; }
+      to { opacity: 1; }
+    }
+
+    .penguh-gun {
+      position: absolute;
+      right: -96px;
+      bottom: 74px;
+      width: 196px;
+      height: 74px;
+      transform: rotate(-4deg);
+      transform-origin: 18% 60%;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .8));
+    }
+
+    .penguh-gun svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .penguh-gunman.is-recoiling .penguh-gun {
+      animation: penguh-recoil .13s linear infinite;
+    }
+
+    @keyframes penguh-recoil {
+      0% { transform: rotate(-4deg) translate(0, 0); }
+      50% { transform: rotate(-8deg) translate(-7px, -3px); }
+      100% { transform: rotate(-4deg) translate(0, 0); }
+    }
+
+    .penguh-muzzle {
+      position: absolute;
+      right: -150px;
+      bottom: 96px;
+      font-size: 58px;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 0 18px rgba(255, 213, 79, .95));
+    }
+
+    .penguh-gunman.is-recoiling .penguh-muzzle {
+      animation: penguh-muzzle-flash .13s steps(2, end) infinite;
+    }
+
+    @keyframes penguh-muzzle-flash {
+      0% { opacity: 1; transform: scale(1.25) rotate(-8deg); }
+      100% { opacity: 0; transform: scale(.7) rotate(10deg); }
+    }
+
+    .penguh-casing {
+      position: absolute;
+      z-index: 18;
+      width: 7px;
+      height: 12px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffd54f, #c49002);
+      pointer-events: none;
+    }
+
+    body.is-gunman .penguh-bubble {
+      z-index: 19;
+      border-color: #ff5252;
+      background: #1a0505;
+      color: #ffcdd2;
+    }
+
+    body.is-gunman .penguh-melt-hint {
+      border-color: #ff5252;
+      color: #ffcdd2;
+    }
+
+    .penguh-stage.is-shaking {
+      animation: penguh-stage-shake .32s linear;
+    }
+
+    @keyframes penguh-stage-shake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 2px) rotate(-.4deg); }
+      55% { transform: translate(5px, -2px) rotate(.4deg); }
+      80% { transform: translate(-3px, -1px); }
+    }
+
+    /* ================= BANHEIRO (CENSURADO) ================= */
+
+    .penguh-censored {
+      position: absolute;
+      z-index: 9;
+      bottom: 96px;
+      left: 50%;
+      padding: 12px 26px;
+      border: 4px solid #ffd54f;
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #101a21 0 26px,
+        #1c2b36 26px 52px
+      );
+      color: #ffd54f;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-shadow: 2px 2px 0 #000;
+      transform: translateX(-50%) rotate(-4deg) scale(.6);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .3s ease, visibility .3s;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .5);
+      white-space: nowrap;
+    }
+
+    .penguh-censored.is-visible {
+      transform: translateX(-50%) rotate(-4deg) scale(1);
+      opacity: 1;
+      visibility: visible;
+      animation: penguh-censored-wobble 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes penguh-censored-wobble {
+      from { transform: translateX(-50%) rotate(-5.5deg) translateY(0); }
+      to { transform: translateX(-50%) rotate(-2.5deg) translateY(4px); }
+    }
+
+    /* Fiozinho de xixi escapando no cantinho da placa. */
+    .penguh-pee-stream {
+      position: absolute;
+      z-index: 8;
+      bottom: 42px;
+      width: 7px;
+      height: 0;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(180deg, rgba(255, 235, 59, .95), rgba(253, 216, 53, .75));
+      opacity: 0;
+      pointer-events: none;
+      transition: height .5s ease, opacity .4s ease;
+    }
+
+    .penguh-pee-stream.is-flowing {
+      height: 58px;
+      opacity: 1;
+      animation: penguh-pee-wiggle .3s ease-in-out infinite alternate;
+    }
+
+    @keyframes penguh-pee-wiggle {
+      from { transform: rotate(-2.5deg); }
+      to { transform: rotate(2.5deg); }
+    }
+
+    .penguh-pee-puddle {
+      position: absolute;
+      z-index: 4;
+      bottom: 34px;
+      width: 54px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 235, 59, .9), rgba(253, 216, 53, .35) 70%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .5s ease;
+    }
+
+    .penguh-pee-puddle.is-visible {
+      opacity: 1;
+    }
+
+    /* ================= PUM (CULPA ALHEIA) ================= */
+
+    .penguh-fart-cloud {
+      position: absolute;
+      z-index: 8;
+      font-size: 44px;
+      pointer-events: none;
+      filter: hue-rotate(55deg) saturate(2.2) drop-shadow(0 0 12px rgba(124, 179, 66, .8));
+      opacity: 0;
+    }
+
+    /* ================= MESA DE REFEIÇÃO =================
+       Almoço 12h-13h30, jantar 18h-19h30. Sem celular. */
+
+    .penguh-table {
+      position: absolute;
+      z-index: 7;
+      bottom: 20px;
+      left: 50%;
+      width: 292px;
+      height: 138px;
+      transform: translateX(-50%) translateY(52px) scale(.85);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .6s cubic-bezier(.2, 1.5, .4, 1), opacity .45s ease, visibility .45s;
+      filter: drop-shadow(0 9px 7px rgba(0, 0, 0, .32));
+    }
+
+    .penguh-table.is-visible {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .penguh-table svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .penguh-table .penguh-steam {
+      opacity: .75;
+      animation: penguh-steam-rise 1.8s ease-in-out infinite alternate;
+    }
+
+    .penguh-table .penguh-steam.s2 { animation-delay: -.6s; }
+    .penguh-table .penguh-steam.s3 { animation-delay: -1.2s; }
+
+    @keyframes penguh-steam-rise {
+      from { transform: translateY(3px); opacity: .35; }
+      to { transform: translateY(-5px); opacity: .85; }
+    }
+
+    /* Celular escondido embaixo da mesa, espiando. */
+    .penguh-table .penguh-hidden-phone {
+      transform: translate(0, 16px) rotate(14deg);
+      transition: transform .45s ease;
+    }
+
+    .penguh-table.is-peeking .penguh-hidden-phone {
+      transform: translate(-16px, -4px) rotate(-8deg);
+    }
+
+    .penguh-character.is-chewing {
+      animation: penguh-chew .4s ease-in-out infinite alternate;
+    }
+
+    @keyframes penguh-chew {
+      from { transform: translateX(-50%) translateY(0) rotate(-2.4deg) scaleY(1); }
+      to { transform: translateX(-50%) translateY(4px) rotate(2.4deg) scaleY(.965); }
+    }
+
     /* ================= CHAT ================= */
 
     .penguh-chat {
@@ -804,9 +1323,102 @@
         <div id="penguhAvatarContainer" aria-hidden="true"></div>
       </div>
 
+      <div class="penguh-bed" id="penguhBed" aria-hidden="true">
+        <svg viewBox="0 0 246 112" role="img" aria-label="Cama do Penguh">
+          <!-- cabeceira e peseira -->
+          <rect x="4" y="6" width="28" height="84" rx="11" fill="#8d5a3b" stroke="#101a21" stroke-width="4"/>
+          <rect x="214" y="40" width="24" height="50" rx="10" fill="#8d5a3b" stroke="#101a21" stroke-width="4"/>
+          <!-- pés -->
+          <rect x="16" y="88" width="12" height="18" rx="4" fill="#6d452a" stroke="#101a21" stroke-width="3"/>
+          <rect x="218" y="88" width="12" height="18" rx="4" fill="#6d452a" stroke="#101a21" stroke-width="3"/>
+          <!-- colchão -->
+          <rect x="24" y="62" width="198" height="28" rx="11" fill="#e3f2fd" stroke="#101a21" stroke-width="4"/>
+          <!-- travesseiro -->
+          <rect class="penguh-pillow" x="30" y="46" width="62" height="26" rx="13" fill="#ffffff" stroke="#101a21" stroke-width="4"/>
+          <!-- cobertor -->
+          <path class="penguh-blanket" d="M98 56 h112 a12 12 0 0 1 12 12 v16 a8 8 0 0 1 -8 8 H98 z" fill="#42a5f5" stroke="#101a21" stroke-width="4"/>
+          <path d="M126 58 v32 M154 58 v32 M182 58 v32" stroke="#1e88e5" stroke-width="7"/>
+          <!-- chamas (só quando ele taca fogo) -->
+          <g class="penguh-bed-flames">
+            <path class="penguh-flame f1" d="M70 66 Q56 38 70 14 Q76 30 84 22 Q92 44 82 66 Z" fill="#f39c12" stroke="#101a21" stroke-width="3"/>
+            <path class="penguh-flame f2" d="M122 68 Q106 34 124 8 Q132 28 142 18 Q152 46 138 68 Z" fill="#e74c3c" stroke="#101a21" stroke-width="3"/>
+            <path class="penguh-flame f3" d="M172 66 Q158 40 172 18 Q180 34 188 26 Q196 46 186 66 Z" fill="#f39c12" stroke="#101a21" stroke-width="3"/>
+            <path class="penguh-flame f4" d="M98 68 Q88 48 98 32 Q104 44 110 38 Q116 56 108 68 Z" fill="#ffd54f" stroke="#101a21" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="penguh-bed-cover" id="penguhBedCover" aria-hidden="true"></div>
+
+      <!-- Mesa de refeição (almoço/jantar, sem celular) -->
+      <div class="penguh-table" id="penguhTable" aria-hidden="true">
+        <svg viewBox="0 0 292 138" role="img" aria-label="Mesa de refeição do Penguh">
+          <!-- vapor da comida -->
+          <g fill="none" stroke="#eceff1" stroke-width="5" stroke-linecap="round">
+            <path class="penguh-steam s1" d="M118 30 q-7 -10 0 -20"/>
+            <path class="penguh-steam s2" d="M146 28 q7 -10 0 -20"/>
+            <path class="penguh-steam s3" d="M174 30 q-7 -10 0 -20"/>
+          </g>
+          <!-- pernas -->
+          <rect x="34" y="72" width="15" height="60" rx="5" fill="#6d452a" stroke="#101a21" stroke-width="4"/>
+          <rect x="243" y="72" width="15" height="60" rx="5" fill="#6d452a" stroke="#101a21" stroke-width="4"/>
+          <!-- tampo -->
+          <rect x="8" y="52" width="276" height="24" rx="12" fill="#a9713f" stroke="#101a21" stroke-width="4"/>
+          <rect x="8" y="52" width="276" height="9" rx="4" fill="#c98a52"/>
+          <!-- prato com peixe -->
+          <ellipse cx="146" cy="52" rx="58" ry="15" fill="#ffffff" stroke="#101a21" stroke-width="4"/>
+          <ellipse cx="146" cy="50" rx="42" ry="10" fill="#e3f2fd"/>
+          <path d="M112 48 Q136 30 164 44 L182 34 Q178 48 182 60 L164 52 Q136 64 112 48 Z" fill="#4fc3f7" stroke="#101a21" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="126" cy="45" r="3.4" fill="#101a21"/>
+          <!-- copo -->
+          <path d="M222 30 h24 l-3 24 h-18 Z" fill="#b3e5fc" stroke="#101a21" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M224 40 h20 l-1.4 14 h-17 Z" fill="#29b6f6"/>
+          <!-- talheres -->
+          <path d="M66 38 v18 M60 38 v9 M72 38 v9 M60 47 h12" stroke="#90a4ae" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <!-- celular escondido embaixo da mesa -->
+          <g class="penguh-hidden-phone">
+            <rect x="196" y="84" width="26" height="46" rx="6" fill="#101a21" stroke="#455a64" stroke-width="3"/>
+            <rect x="200" y="90" width="18" height="32" rx="3" fill="#4fc3f7"/>
+            <circle cx="209" cy="126" r="2.4" fill="#90a4ae"/>
+          </g>
+        </svg>
+      </div>
+
       <div class="penguh-remains" id="penguhRemains" aria-hidden="true">🪶💨🪶</div>
       <div class="penguh-drips" id="penguhDrips" aria-hidden="true"></div>
       <div class="penguh-flash" id="penguhFlash" aria-hidden="true"></div>
+
+      <!-- Clicou demais no derretimento: escuro + metralhadora -->
+      <div class="penguh-darkness" id="penguhDarkness" aria-hidden="true"></div>
+      <div class="penguh-gunman" id="penguhGunman" aria-hidden="true">
+        <div class="penguh-gunman-body" id="penguhGunmanBody"></div>
+        <div class="penguh-gunman-eyes" aria-hidden="true"></div>
+        <div class="penguh-gun" aria-hidden="true">
+          <svg viewBox="0 0 196 74" role="img" aria-label="Metralhadora cartoon">
+            <!-- coronha -->
+            <path d="M6 30 L40 24 L44 44 L14 52 Q4 44 6 30 Z" fill="#14181d" stroke="#455a64" stroke-width="3"/>
+            <!-- corpo -->
+            <rect x="40" y="20" width="86" height="24" rx="6" fill="#1c232b" stroke="#455a64" stroke-width="3"/>
+            <!-- cano -->
+            <rect x="124" y="27" width="62" height="9" rx="4" fill="#14181d" stroke="#455a64" stroke-width="3"/>
+            <rect x="182" y="24" width="12" height="15" rx="3" fill="#1c232b" stroke="#455a64" stroke-width="3"/>
+            <!-- mira -->
+            <rect x="96" y="8" width="10" height="14" rx="3" fill="#14181d" stroke="#455a64" stroke-width="3"/>
+            <circle cx="101" cy="12" r="3" fill="#ff5252"/>
+            <!-- carregador curvo -->
+            <path d="M78 44 Q76 66 92 72 L104 66 Q94 56 94 44 Z" fill="#14181d" stroke="#455a64" stroke-width="3"/>
+            <!-- empunhadura -->
+            <path d="M50 44 L62 44 L58 64 Q50 66 46 58 Z" fill="#14181d" stroke="#455a64" stroke-width="3"/>
+            <!-- guarda-mão -->
+            <rect x="112" y="38" width="30" height="12" rx="5" fill="#232c35" stroke="#455a64" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="penguh-muzzle" id="penguhMuzzle" aria-hidden="true">💥</div>
+      </div>
+
+      <!-- Pausa pro banheiro: privacidade censurada -->
+      <div class="penguh-pee-stream" id="penguhPeeStream" aria-hidden="true"></div>
+      <div class="penguh-pee-puddle" id="penguhPeePuddle" aria-hidden="true"></div>
+      <div class="penguh-censored" id="penguhCensored" aria-hidden="true">🚫 CENSURADO 🚫</div>
 
       <div class="penguh-stage-hint">
         Ele já estava vivendo antes de você chegar. Clique por sua conta e risco.
@@ -815,7 +1427,7 @@
     </section>
 
     <div class="penguh-melt-hint" id="penguhMeltHint" role="status" aria-live="polite">
-      💀 A tela derreteu... escreve <strong>"caguei"</strong> aí embaixo pra desfazer essa merda.
+      <span id="penguhMeltHintText">💀 A tela derreteu... escreve <strong>"caguei"</strong> aí embaixo pra desfazer essa merda.</span>
     </div>
 
     <form class="penguh-chat" id="penguhChatForm">
@@ -1082,6 +1694,16 @@ const flashElement = document.getElementById("penguhFlash");
 const remainsElement = document.getElementById("penguhRemains");
 const dripsElement = document.getElementById("penguhDrips");
 const meltDisplacement = document.getElementById("penguhMeltDisplacement");
+const bedElement = document.getElementById("penguhBed");
+const bedCoverElement = document.getElementById("penguhBedCover");
+const tableElement = document.getElementById("penguhTable");
+const darknessElement = document.getElementById("penguhDarkness");
+const gunmanElement = document.getElementById("penguhGunman");
+const gunmanBodyElement = document.getElementById("penguhGunmanBody");
+const meltHintText = document.getElementById("penguhMeltHintText");
+const censoredElement = document.getElementById("penguhCensored");
+const peeStreamElement = document.getElementById("penguhPeeStream");
+const peePuddleElement = document.getElementById("penguhPeePuddle");
 const chatForm = document.getElementById("penguhChatForm");
 const chatInput = document.getElementById("penguhChatInput");
 
@@ -1148,6 +1770,7 @@ const state = {
     awakeUntil: 0,
     positionPx: null,
     bubbleTimeout: null,
+    bubbleUntil: 0,
     behaviorTimeout: null,
     expressionTimeout: null,
     meltFrame: null,
@@ -1155,7 +1778,24 @@ const state = {
     memory: initialMemory,
     pendingWelcome: null,
     exploding: false,
-    lastExplosionCause: null
+    lastExplosionCause: null,
+    // Cama: none | making | jumping | sleeping | burning | burned
+    bedState: "none",
+    bedX: null,
+    bedBurned: false,
+    routineTimers: [],
+    // Derretimento: cliques de provocação e modo metralhadora
+    meltClicks: 0,
+    gunman: false,
+    gunmanShots: 0,
+    // Banheiro censurado
+    inBathroom: false,
+    // Refeição na mesa (almoço/jantar)
+    atTable: false,
+    // Lembretes de saúde (água / movimento)
+    pageOpenedAt: Date.now(),
+    nextWaterAt: Date.now() + 60 * 60 * 1000,
+    nextMoveAt: Date.now() + 50 * 60 * 1000
 };
 
 /* =====================================================
@@ -1386,6 +2026,138 @@ const PHRASES = {
         "Voltei. Infelizmente pra você. Respawn de lenda é assim.",
         "Nota mental: explodir de novo só se for pra valer. E vai ser.",
         "Renasci das penas. E continuo irritado. Parabéns pelo recorde, noob."
+    ],
+    camaFazendo: [
+        "Arrumando a cama. Travesseiro aqui, cobertor ali. Organização de atleta.",
+        "Cama feita por mim, pra mim. Ninguém encosta.",
+        "Ajeitando o ninho. Pinguim também merece conforto, véi.",
+        "Cobertor esticado, travesseiro fofo. Hotel cinco estrelas do gelo."
+    ],
+    camaPulando: [
+        "UHUUU! Cama elástica particular! Ninguém me segura!",
+        "PULA PULA PULA! Isso aqui é melhor que partida ranqueada!",
+        "Olha esse salto! Ginasta olímpico do gelo, respeita!",
+        "Se a cama quebrar, a culpa é da gravidade. Eu só tô voando."
+    ],
+    camaDormir: [
+        "Pronto. Deitei. Agora silêncio, que o rei do gelo vai hibernar.",
+        "Cobertor até o bico. Do jeito que eu gosto. Boa noite, plateia.",
+        "Dormir na caminha depois de pular nela: ritual sagrado adolescente."
+    ],
+    camaNova: [
+        "Cama nova. A anterior... teve um acidente. Não me faz queimar essa também.",
+        "Troquei a cama. Essa aqui eu prometo não incendiar. Provavelmente.",
+        "Cama nova, vida nova. A antiga virou churrasco de travesseiro."
+    ],
+    camaFogo: [
+        "QUE SACO! Tá aí: cama QUEIMADA. Culpa sua, porra! Quem manda me acordar?!",
+        "Pronto, taquei fogo na cama. Era isso que você queria, seu destruidor de sono?!",
+        "FOGO! Se eu não durmo, ninguém dorme! E a cama paga o pato!",
+        "Acordei irritado e a cama pagou. Mds, véi, que ódio. Chama os bombeiros aí."
+    ],
+    metralhadoraEntrada: [
+        "PARA DE CLICAR, SEU DOENTE! Eu explodi, derreti, e você CONTINUA clicando?!",
+        "Achou que eu tinha sumido? EU VOLTEI. E voltei ARMADO.",
+        "Cinco cliques no meu cadáver derretido. CINCO. Agora aguenta."
+    ],
+    metralhadora: [
+        "Escreve \"caguei\" e pede desculpas. AGORA. Tô esperando, noob.",
+        "Isso foi tiro de aviso. O próximo eu miro no seu cursor.",
+        "Continua clicando pra ver. Eu tenho munição infinita e paciência zero.",
+        "\"Caguei\". Três sílabas. Digita logo antes que eu perca a compostura.",
+        "Você tá testando um pinguim armado no escuro. Coragem ou burrice?",
+        "Último aviso, véi. Desculpas ou chumbo. Escolhe rápido."
+    ],
+    renasceuMetralhadora: [
+        "Desculpas aceitas. Da próxima vez eu não aviso, entendeu? Guarda a metralhadora mental aí.",
+        "Voltei. E a metralhadora fica guardada... por enquanto. Não abusa.",
+        "Respawn feito. E ó: eu lembro de cada clique no derretimento. Cada um."
+    ],
+    banheiroAnuncio: [
+        "Peraí. Natureza chamando. Preciso ir ao banheiro, véi.",
+        "Segura aí que a bexiga de pinguim tem limite. Banheiro, já volto.",
+        "Emergência sanitária! Ninguém olha, ninguém segue.",
+        "Vou ali resolver um assunto... intestinal. Sem perguntas."
+    ],
+    banheiroDurante: [
+        "NÃO OLHA! Privacidade, já ouviu falar?!",
+        "Tô ocupado aqui! Vai encarar outra coisa!",
+        "Isso aqui é censurado por um motivo, véi!",
+        "Sai daqui! Pinguim também tem vergonha! Às vezes."
+    ],
+    banheiroClique: [
+        "EI! Tô no banheiro! PRIVACIDADE, SEU SEM-NOÇÃO!",
+        "Clicando em mim NO BANHEIRO?! Que tipo de plateia é você?!",
+        "Sai! Xô! Respeita o momento sagrado do trono!"
+    ],
+    banheiroAlivio: [
+        "Pronto. Descarga dada, alma lavada. Que alívio, véi.",
+        "Voltei. Leve igual pena. Literalmente perdi peso.",
+        "Banheiro resolvido. Agora sim, vida que segue.",
+        "Alívio nível: zerei um boss. Próxima fase, por favor."
+    ],
+    pum: [
+        "Isso aí? Foi o cachorro. Não tenho cachorro, mas foi ele.",
+        "Opa. Encanamento velho, sabe como é. Não fui eu.",
+        "Quem soltou isso?! Foi VOCÊ, né? Confessa, noob.",
+        "Foi o vizinho. O vento trouxe. Eu sou inocente e cheiroso.",
+        "Não fui eu. Pinguim não faz isso. Foi o gelo derretendo. Química.",
+        "Alguém soltou um pum aqui e NÃO FUI EU. Investigação encerrada."
+    ],
+    aguaLembrete: [
+        "Bebe água, sedentário. Não vou cuidar de você desmaiado.",
+        "Uma hora olhando pra mim. Hidrata esse corpo, véi. Água. Agora.",
+        "Pausa pra água. Você é 70% água e 100% teimoso. Bebe.",
+        "Garrafa. Boca. Água. Nessa ordem. Vai, eu espero. Mentira, não espero."
+    ],
+    aguaMelhorAmigo: [
+        "Bebe água, melhor amigo{nameTag}. Quero você vivo pra jogar comigo.",
+        "Uma horinha juntos{nameTag}! Comemora bebendo água, vai. Por mim.",
+        "Hidratação de melhor amigo é sagrada{nameTag}. Bebe aí que eu bebo junto."
+    ],
+    movimentoLembrete: [
+        "Levanta e se mexe, sedentário. Você tá virando parte da cadeira.",
+        "50 minutos parado. Alongamento, agora. Eu faço junto pra você não ter desculpa.",
+        "Seu corpo tá pedindo movimento e você fingindo que não ouve. Levanta, véi.",
+        "Pausa ativa! Pula, alonga, anda. Pinguim sedentário aqui sou eu, você não."
+    ],
+    movimentoMelhorAmigo: [
+        "Levanta e alonga comigo{nameTag}! Melhor amigo saudável joga por mais tempo.",
+        "Hora de se mexer{nameTag}! Eu pulo daqui, você pula daí. Combinado?",
+        "Cuida desse corpo{nameTag}, que eu quero você inteiro pra próxima partida."
+    ],
+    refeicaoAlmoco: [
+        "Almoço na mesa. Peixe de novo. Eu não reclamo... muito.",
+        "Hora do almoço, plateia. Mastigando igual gente grande. Que fase.",
+        "Almoçando na mesa igual adolescente civilizado. Minha mãe venceu essa batalha."
+    ],
+    refeicaoJantar: [
+        "Jantar na mesa. Última refeição antes da maratona gamer da noite.",
+        "Jantando civilizado. Depois disso, ninguém me tira do videogame.",
+        "Hora do jantar. Peixe, silêncio e zero tela. Tortura completa."
+    ],
+    refeicaoCelular: [
+        "Minha mãe proibiu celular na mesa. QUE TORTURA, véi.",
+        "Comer sem tela é castigo medieval. Eu mereço isso? Mereço, mas mesmo assim.",
+        "O celular tá ali embaixo da mesa me chamando. Eu sinto a vibração na alma.",
+        "Regra da casa: sem celular comendo. Eu sou um pinguim, nem casa eu tenho direito!",
+        "Só uma espiadinha no celular... ninguém tá vendo... tá, minha mãe tá vendo.",
+        "Mastigar olhando pro nada. É assim que os ancestrais viviam? Que horror."
+    ],
+    refeicaoRepeteco: [
+        "REPETECO! Mãe, mais peixe aqui, por favor! Adolescente em crescimento!",
+        "Acabou o peixe. Isso é uma emergência. Repeteco, já!",
+        "Mais um prato. Meu estômago é um buraco negro com penas."
+    ],
+    refeicaoClique: [
+        "Tô comendo, véi! Espera eu terminar de mastigar!",
+        "Clique durante o almoço é falta de educação. Minha mãe falou.",
+        "Mmf! Tô de boca cheia, não enche!"
+    ],
+    lancheMadrugada: [
+        "Lanchinho da madrugada entre partidas. Combustível de lenda.",
+        "Miojo das 2h da manhã: alta gastronomia gamer.",
+        "Comendo escondido de madrugada. Se minha mãe souber, eu nego tudo."
     ]
 };
 
@@ -1540,6 +2312,7 @@ function randomGameTip({ platform = null, gameText = null } = {}) {
 
 function getContext(now = new Date()) {
     const hour = now.getHours();
+    const minute = now.getMinutes();
     const day = now.getDay(); // 0 domingo ... 6 sábado
 
     // Horário de adolescente gamer: madrugada no auge,
@@ -1560,7 +2333,13 @@ function getContext(now = new Date()) {
     else if (day === 0) dayMood = hour >= 17 ? "domingoNoite" : "sabado";
     else if (day === 1) dayMood = "segunda";
 
-    return { hour, day, period, dayMood };
+    // Janelas de refeição na mesa: almoço 12h-13h30, jantar 18h-19h30.
+    const minutesNow = hour * 60 + minute;
+    let meal = null;
+    if (minutesNow >= 12 * 60 && minutesNow < 13 * 60 + 30) meal = "almoco";
+    else if (minutesNow >= 18 * 60 && minutesNow < 19 * 60 + 30) meal = "jantar";
+
+    return { hour, minute, day, period, dayMood, meal };
 }
 
 const PERIOD_PHRASES = {
@@ -1728,14 +2507,24 @@ function setExpression(expression) {
     avatarContainer.innerHTML = SVG_EXPRESSIONS[expression] || SVG_EXPRESSIONS.idle;
 }
 
-function say(message, duration = 4200) {
-    if (!message || state.melted) return;
+/* Tempo de leitura confortável: falas e dicas ficam na tela
+   o suficiente para ler com calma (dicas ~9-14s). */
+function readingTimeMs(message) {
+    return Math.min(16000, 3200 + message.length * 74);
+}
+
+function say(message, duration = 0) {
+    if (!message) return;
+    // Derretido ele não fala... a não ser armado no escuro.
+    if (state.melted && !state.gunman) return;
     bubbleText.textContent = message;
     bubble.classList.add("is-visible");
+    const shown = Math.max(duration, readingTimeMs(message));
+    state.bubbleUntil = Date.now() + shown;
     clearTimeout(state.bubbleTimeout);
     state.bubbleTimeout = setTimeout(() => {
         bubble.classList.remove("is-visible");
-    }, duration);
+    }, shown);
 }
 
 function hideBubble() {
@@ -1813,37 +2602,52 @@ function contextPhrase(ctx) {
 const BEHAVIORS = [
     {
         id: "waddle",
-        weight: () => 16,
+        weight: () => 18,
         run(ctx) {
             character.classList.add("is-waddling");
-            moveRandomly(2600);
+            moveRandomly(2100);
+            // Vai e volta: pinguim não sabe ficar parado.
+            setTimeout(() => { if (!state.melted && !state.isSleeping) moveRandomly(2100); }, 2250);
             if (Math.random() < 0.45) say(contextPhrase(ctx));
-            setTimeout(() => character.classList.remove("is-waddling"), 2700);
-            return 2800;
+            setTimeout(() => character.classList.remove("is-waddling"), 4500);
+            return 4700;
         }
     },
     {
         id: "slide",
-        weight: (ctx) => (ctx.dayMood === "sexta" || ctx.dayMood === "sabado") ? 13 : 7,
+        weight: (ctx) => (ctx.dayMood === "sexta" || ctx.dayMood === "sabado") ? 16 : 11,
         run() {
             setAnimClass("is-sliding", 900);
             moveRandomly(800);
-            for (let i = 0; i < 4; i++) {
-                setTimeout(() => spawnProp("❄️", { mode: "float", offsetX: rand(-70, 70), size: 20 }), i * 130);
+            setTimeout(() => { if (!state.melted && !state.isSleeping) {
+                setAnimClass("is-sliding", 900);
+                moveRandomly(800);
+            } }, 1000);
+            for (let i = 0; i < 7; i++) {
+                setTimeout(() => spawnProp("❄️", { mode: "float", offsetX: rand(-80, 80), size: 20 }), i * 240);
             }
             if (Math.random() < 0.7) say(randomItem(PHRASES.escorrega));
-            flashExpression("happy", 1400);
-            return 1600;
+            flashExpression("happy", 2200);
+            return 2400;
         }
     },
     {
         id: "fish",
         weight: (ctx) => ctx.period === "almoco" ? 26 : ctx.period === "madrugada" ? 0 : 8,
         run() {
-            spawnProp("🎣", { offsetX: 95, bottom: 60, duration: 4200, size: 42 });
+            spawnProp("🎣", { offsetX: 95, bottom: 60, duration: 5200, size: 42 });
             say(randomItem(PHRASES.pesca));
             setExpression("idle");
+            // O peixe luta: ele se debate puxando a vara.
             setTimeout(() => {
+                if (state.melted || state.isSleeping) return;
+                character.classList.add("is-struggling");
+                for (let i = 0; i < 4; i++) {
+                    setTimeout(() => spawnProp("💦", { mode: "float", offsetX: rand(55, 120), size: 24 }), i * 320);
+                }
+            }, 1500);
+            setTimeout(() => {
+                character.classList.remove("is-struggling");
                 if (state.melted || state.isSleeping) return;
                 if (Math.random() < 0.65) {
                     spawnProp("🐟", { offsetX: 95, bottom: 120, duration: 2400, size: 40 });
@@ -1861,8 +2665,8 @@ const BEHAVIORS = [
                         "Pesca cancelada. Vou reclamar em vez disso."
                     ]));
                 }
-            }, 2600);
-            return 4600;
+            }, 3500);
+            return 5700;
         }
     },
     {
@@ -1881,7 +2685,7 @@ const BEHAVIORS = [
     },
     {
         id: "stare",
-        weight: (ctx) => (ctx.period === "tarde" || ctx.dayMood === "meioSemana") ? 17 : 7,
+        weight: (ctx) => (ctx.period === "tarde" || ctx.dayMood === "meioSemana") ? 8 : 4,
         run(ctx) {
             setExpression(ctx.dayMood === "segunda" || ctx.dayMood === "domingoNoite" ? "depressed" : "bored");
             if (Math.random() < 0.75) say(randomItem(PHRASES.encarar));
@@ -1890,7 +2694,7 @@ const BEHAVIORS = [
     },
     {
         id: "sigh",
-        weight: (ctx) => (ctx.dayMood === "segunda" || ctx.dayMood === "domingoNoite" || ctx.period === "tarde") ? 15 : 5,
+        weight: (ctx) => (ctx.dayMood === "segunda" || ctx.dayMood === "domingoNoite" || ctx.period === "tarde") ? 9 : 4,
         run(ctx) {
             setExpression(ctx.dayMood === "segunda" || ctx.dayMood === "domingoNoite" ? "depressed" : "bored");
             spawnProp("💨", { mode: "float", offsetX: 55, size: 26 });
@@ -1900,7 +2704,7 @@ const BEHAVIORS = [
     },
     {
         id: "clock",
-        weight: (ctx) => ctx.dayMood === "sexta" ? 3 : ctx.dayMood === "segunda" ? 15 : 11,
+        weight: (ctx) => ctx.dayMood === "sexta" ? 2 : ctx.dayMood === "segunda" ? 10 : 7,
         run() {
             spawnProp("⏰", { offsetX: 92, bottom: 95, duration: 3000, size: 38 });
             setAnimClass("is-surprised", 900);
@@ -1911,7 +2715,7 @@ const BEHAVIORS = [
     },
     {
         id: "phone",
-        weight: (ctx) => (ctx.period === "tarde" || ctx.period === "noite" || ctx.period === "madrugada") ? 13 : 6,
+        weight: (ctx) => (ctx.period === "tarde" || ctx.period === "noite" || ctx.period === "madrugada") ? 9 : 5,
         run() {
             spawnProp("📱", { offsetX: 78, bottom: 88, duration: 3800, size: 36 });
             setExpression("bored");
@@ -1932,7 +2736,7 @@ const BEHAVIORS = [
     },
     {
         id: "tv",
-        weight: (ctx) => ctx.period === "noite" ? 27 : ctx.period === "fimTarde" ? 11 : 2,
+        weight: (ctx) => ctx.period === "noite" ? 19 : ctx.period === "fimTarde" ? 9 : 2,
         run() {
             spawnProp("📺", { offsetX: 118, bottom: 34, duration: 5200, size: 52 });
             setExpression("idle");
@@ -1943,7 +2747,7 @@ const BEHAVIORS = [
     },
     {
         id: "dance",
-        weight: (ctx) => ctx.dayMood === "sexta" ? 24 : ctx.dayMood === "sabado" ? 12 : 4,
+        weight: (ctx) => ctx.dayMood === "sexta" ? 28 : ctx.dayMood === "sabado" ? 16 : 8,
         run(ctx) {
             character.classList.add("is-dancing");
             flashExpression(ctx.dayMood === "sexta" && ctx.hour >= 12 ? "euphoric" : "happy", 2600);
@@ -2067,6 +2871,144 @@ const BEHAVIORS = [
         }
     },
     {
+        id: "jump",
+        weight: (ctx) => ctx.dayMood === "sexta" ? 18 : 12,
+        run(ctx) {
+            character.classList.add("is-jumping");
+            flashExpression(ctx.dayMood === "sexta" ? "euphoric" : "happy", 2600);
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => spawnProp("⭐", { mode: "float", offsetX: rand(-85, 85), size: 26 }), i * 480);
+            }
+            if (Math.random() < 0.75) {
+                say(randomItem([
+                    "PULANDO! Energia de adolescente represada, véi!",
+                    "Olha a altura! Quase voo. Quase.",
+                    "Gravidade é só uma sugestão pra mim."
+                ]));
+            }
+            setTimeout(() => character.classList.remove("is-jumping"), 2500);
+            return 2900;
+        }
+    },
+    {
+        id: "spin",
+        weight: () => 10,
+        run() {
+            character.classList.add("is-spinning");
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => spawnProp("✨", { mode: "float", offsetX: rand(-80, 80), size: 24 }), i * 420);
+            }
+            say(randomItem([
+                "PIRUETA! Bailarino do gelo, respeita!",
+                "Gira, gira, gira... o mundo tá girando ou sou eu?",
+                "Isso aqui é arte. Arte giratória."
+            ]));
+            setTimeout(() => {
+                character.classList.remove("is-spinning");
+                if (!state.melted && !state.isSleeping) flashExpression("surprised", 1400);
+            }, 2200);
+            return 3000;
+        }
+    },
+    {
+        id: "snowball",
+        weight: (ctx) => ctx.period === "madrugada" ? 5 : 12,
+        run() {
+            flashExpression("happy", 2600);
+            const ammo = state.bestFriend ? "💖" : "❄️";
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    if (state.melted) return;
+                    const ball = document.createElement("span");
+                    ball.className = "penguh-prop";
+                    ball.textContent = ammo;
+                    ball.style.left = `${characterCenterX() + rand(-160, 160)}px`;
+                    ball.style.bottom = `${rand(120, 300)}px`;
+                    ball.style.fontSize = "30px";
+                    ball.style.transform = "translateX(-50%)";
+                    stage.appendChild(ball);
+                    if (typeof ball.animate === "function") {
+                        const anim = ball.animate(
+                            [
+                                { transform: "translateX(-50%) scale(.35)", opacity: 1 },
+                                { transform: "translateX(-50%) scale(2.7) rotate(40deg)", opacity: 0 }
+                            ],
+                            { duration: 620, easing: "cubic-bezier(.2,.7,.4,1)" }
+                        );
+                        if (anim && anim.finished) anim.finished.then(() => ball.remove()).catch(() => ball.remove());
+                        else setTimeout(() => ball.remove(), 700);
+                    } else {
+                        setTimeout(() => ball.remove(), 700);
+                    }
+                }, i * 650);
+            }
+            say(state.bestFriend
+                ? randomItem([
+                    `Guerra de neve do amor${nameTag()}! Pega essa! 💖`,
+                    "Bolinha de neve com carinho. Desvia se conseguir, melhor amigo!"
+                ])
+                : randomItem([
+                    "GUERRA DE NEVE! Desvia dessa, noob! ❄️",
+                    "Toma! Mira de pinguim é infalível. Quase sempre.",
+                    "Bola de neve na tela! Isso conta como ponto pra mim."
+                ]));
+            return 3200;
+        }
+    },
+    {
+        id: "workout",
+        weight: (ctx) => (ctx.period === "almoco" || ctx.period === "fimTarde") ? 13 : 8,
+        run() {
+            character.classList.add("is-working-out");
+            flashExpression("grumpy", 3000);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => spawnProp("💪", { mode: "float", offsetX: rand(-75, 75), size: 27 }), i * 700);
+            }
+            say(randomItem([
+                "Um! Dois! Três! ...cansei. Treino encerrado, atleta aposentado.",
+                "Flexão de nadadeira. Isso aqui é shape de gamer, respeita.",
+                "Treinando pra carregar o time. Literalmente."
+            ]));
+            setTimeout(() => character.classList.remove("is-working-out"), 3100);
+            return 3600;
+        }
+    },
+    {
+        id: "bathroom",
+        weight: (ctx) => ctx.period === "madrugada" ? 4 : 9,
+        run() {
+            return runBathroomBreak();
+        }
+    },
+    {
+        id: "fart",
+        weight: () => 8,
+        run() {
+            return runFart();
+        }
+    },
+    {
+        id: "meal",
+        // Peso alto nas janelas de refeição: é bem provável
+        // entrar na página e pegar ele na mesa.
+        weight: (ctx) => ctx.meal ? 340 : 0,
+        run(ctx) {
+            return runMeal(ctx);
+        }
+    },
+    {
+        id: "snack",
+        weight: (ctx) => ctx.period === "madrugada" ? 9 : ctx.period === "noiteTarde" ? 7 : 0,
+        run() {
+            spawnProp(randomItem(["🍜", "🍕", "🍔"]), { offsetX: 92, bottom: 80, duration: 4200, size: 42 });
+            character.classList.add("is-chewing");
+            flashExpression("happy", 3000);
+            say(randomItem(PHRASES.lancheMadrugada));
+            setTimeout(() => character.classList.remove("is-chewing"), 3600);
+            return 4600;
+        }
+    },
+    {
         id: "chatter",
         weight: () => 12,
         run(ctx) {
@@ -2095,6 +3037,401 @@ function pickBehavior(ctx) {
 }
 
 /* =====================================================
+   ROTINAS COM TIMER (cama, banheiro, fogo)
+   Timers registrados para cancelar numa explosão.
+===================================================== */
+
+function later(fn, ms) {
+    const id = setTimeout(fn, ms);
+    state.routineTimers.push(id);
+    return id;
+}
+
+function clearRoutine() {
+    state.routineTimers.forEach((id) => clearTimeout(id));
+    state.routineTimers = [];
+}
+
+/* =====================================================
+   CAMA: FAZER, PULAR, DORMIR... E QUEIMAR
+===================================================== */
+
+function placeBed() {
+    const stageWidth = stage.clientWidth || 800;
+    state.bedX = Math.min(
+        Math.max(stageWidth * 0.6, 175),
+        Math.max(175, stageWidth - 175)
+    );
+    bedElement.style.left = `${state.bedX}px`;
+    bedCoverElement.style.left = `${state.bedX + 26}px`;
+}
+
+function showBed({ instant = false } = {}) {
+    placeBed();
+    bedElement.classList.toggle("is-instant", instant);
+    bedElement.classList.remove("is-burning", "is-burned");
+    bedElement.classList.add("is-visible");
+}
+
+function hideBed() {
+    bedElement.classList.remove("is-visible", "is-burning", "is-burned", "is-squashing");
+    bedCoverElement.classList.remove("is-visible");
+    if (state.bedState !== "burning") state.bedState = "none";
+}
+
+function leaveBed() {
+    character.classList.remove("is-on-bed", "is-bed-jumping", "is-lying");
+    bedCoverElement.classList.remove("is-visible");
+}
+
+/* Rotina completa de dormir: faz a cama, pula nela, deita.
+   Retorna a duração total para o loop autônomo esperar. */
+function bedtimeRoutine(ctx) {
+    clearRoutine();
+    const wasBurned = state.bedBurned;
+    state.bedBurned = false;
+    state.bedState = "making";
+
+    showBed();
+    character.classList.add("is-waddling");
+    moveTo(state.bedX - 165, 1700);
+    say(wasBurned
+        ? randomItem(PHRASES.camaNova)
+        : ctx.period === "tarde"
+            ? randomItem([
+                "Soneca da tarde. Mas antes: ritual da cama.",
+                "Vou capotar um pouquinho. Cama, me recebe.",
+                "Modo soneca: ativado. Plateia dispensada."
+            ])
+            : randomItem(PHRASES.capotando));
+
+    // Fazendo a cama: ajeita travesseiro e cobertor.
+    later(() => {
+        if (state.melted) return;
+        character.classList.remove("is-waddling");
+        character.classList.add("is-patting");
+        flashExpression("idle", 2400);
+        say(randomItem(PHRASES.camaFazendo));
+        spawnProp("🧸", { offsetX: (state.bedX - 165) - characterCenterX() + 40, bottom: 96, duration: 4200, size: 34 });
+        for (let i = 0; i < 3; i++) {
+            later(() => spawnProp("✨", { mode: "float", offsetX: rand(-40, 130), size: 22 }), i * 550);
+        }
+    }, 1900);
+
+    // Pulando na cama, animado.
+    later(() => {
+        if (state.melted) return;
+        character.classList.remove("is-patting");
+        state.bedState = "jumping";
+        moveTo(state.bedX, 650);
+        character.classList.add("is-on-bed", "is-bed-jumping");
+        bedElement.classList.add("is-squashing");
+        flashExpression(Math.random() < 0.5 ? "euphoric" : "happy", 3400);
+        say(randomItem(PHRASES.camaPulando));
+        for (let i = 0; i < 5; i++) {
+            later(() => spawnProp(randomItem(["⭐", "🎵", "💨"]), { mode: "float", offsetX: rand(-90, 90), size: 25 }), i * 620);
+        }
+    }, 4400);
+
+    // Deita e dorme.
+    later(() => {
+        if (state.melted) return;
+        character.classList.remove("is-bed-jumping");
+        bedElement.classList.remove("is-squashing");
+        character.classList.add("is-lying");
+        bedCoverElement.classList.add("is-visible");
+        state.bedState = "sleeping";
+        state.isSleeping = true;
+        setExpression("sleepy");
+        say(randomItem(PHRASES.camaDormir));
+        spawnProp("💤", { mode: "float", offsetX: 60, size: 27 });
+        updateMood(ctx);
+    }, 8200);
+
+    return 9000;
+}
+
+/* Acordou irritado: taca fogo na cama. */
+function burnBed() {
+    state.bedState = "burning";
+    state.bedBurned = true;
+    bedElement.classList.add("is-burning");
+    bedCoverElement.classList.remove("is-visible");
+    flashExpression("grumpy", 3400);
+    say(randomItem(PHRASES.camaFogo));
+    for (let i = 0; i < 6; i++) {
+        later(() => spawnProp(randomItem(["🔥", "💨", "🔥"]), {
+            mode: "float",
+            offsetX: (state.bedX - characterCenterX()) + rand(-95, 95),
+            size: 32
+        }), i * 750);
+    }
+    later(() => {
+        bedElement.classList.remove("is-burning");
+        bedElement.classList.add("is-burned");
+        state.bedState = "burned";
+        if (!state.melted && !state.isSleeping) {
+            say(randomItem([
+                "Pronto. Cama carbonizada. Espero que esteja feliz.",
+                "Cheiro de travesseiro queimado. Obra sua, parabéns.",
+                "Da próxima vez, me deixa dormir. Simples assim."
+            ]));
+        }
+    }, 5600);
+    later(() => {
+        hideBed();
+        state.bedState = "none";
+    }, 10500);
+}
+
+/* =====================================================
+   BANHEIRO CENSURADO
+===================================================== */
+
+function runBathroomBreak() {
+    clearRoutine();
+    hideBed();
+    state.bedState = "none";
+    const stageWidth = stage.clientWidth || 800;
+    const cornerX = Math.random() < 0.5 ? 135 : Math.max(135, stageWidth - 135);
+
+    say(randomItem(PHRASES.banheiroAnuncio));
+    character.classList.add("is-waddling");
+    moveTo(cornerX, 1900);
+
+    later(() => {
+        if (state.melted) return;
+        character.classList.remove("is-waddling");
+        state.inBathroom = true;
+        censoredElement.style.left = `${cornerX}px`;
+        censoredElement.classList.add("is-visible");
+        setExpression("grumpy");
+        say(randomItem(PHRASES.banheiroDurante));
+
+        if (Math.random() < 0.55) {
+            // Xixi escapando no cantinho da placa.
+            peeStreamElement.style.left = `${cornerX + 118}px`;
+            peePuddleElement.style.left = `${cornerX + 92}px`;
+            later(() => {
+                peeStreamElement.classList.add("is-flowing");
+                peePuddleElement.classList.add("is-visible");
+            }, 700);
+        } else {
+            // Cocozinho cartoon aparecendo do lado.
+            later(() => {
+                spawnProp("💩", { offsetX: cornerX - characterCenterX() + 128, bottom: 36, duration: 4600, size: 40 });
+                spawnProp("🪰", { mode: "float", offsetX: cornerX - characterCenterX() + 128, size: 22 });
+            }, 900);
+        }
+        later(() => {
+            if (state.inBathroom && !state.melted) say(randomItem(PHRASES.banheiroDurante));
+        }, 3200);
+    }, 2100);
+
+    // Descarga e alívio.
+    later(() => {
+        if (state.melted) { state.inBathroom = false; return; }
+        state.inBathroom = false;
+        censoredElement.classList.remove("is-visible");
+        peeStreamElement.classList.remove("is-flowing");
+        spawnProp("🚽", { offsetX: cornerX - characterCenterX() + 105, bottom: 40, duration: 2600, size: 46 });
+        for (let i = 0; i < 4; i++) {
+            later(() => spawnProp("💦", { mode: "float", offsetX: cornerX - characterCenterX() + rand(60, 140), size: 24 }), i * 260);
+        }
+        flashExpression("happy", 2800);
+        character.classList.add("is-jumping");
+        later(() => character.classList.remove("is-jumping"), 1100);
+        say(randomItem(PHRASES.banheiroAlivio));
+        later(() => peePuddleElement.classList.remove("is-visible"), 2600);
+        character.classList.add("is-waddling");
+        moveRandomly(2200);
+        later(() => character.classList.remove("is-waddling"), 2300);
+    }, 8200);
+
+    return 11200;
+}
+
+function endBathroom() {
+    state.inBathroom = false;
+    censoredElement.classList.remove("is-visible");
+    peeStreamElement.classList.remove("is-flowing");
+    peePuddleElement.classList.remove("is-visible");
+}
+
+/* =====================================================
+   PUM COM CULPA ALHEIA
+===================================================== */
+
+function runFart() {
+    flashExpression("surprised", 1500);
+    for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+            if (state.melted) return;
+            const cloud = document.createElement("span");
+            cloud.className = "penguh-fart-cloud";
+            cloud.textContent = "💨";
+            cloud.style.left = `${characterCenterX() - 78 - i * 16}px`;
+            cloud.style.bottom = `${64 + i * 14}px`;
+            cloud.style.fontSize = `${36 + i * 9}px`;
+            stage.appendChild(cloud);
+            if (typeof cloud.animate === "function") {
+                const anim = cloud.animate(
+                    [
+                        { transform: "translate(0, 0) scale(.5)", opacity: 0 },
+                        { transform: "translate(-26px, -18px) scale(1.15)", opacity: .95, offset: 0.3 },
+                        { transform: `translate(${-70 - i * 26}px, ${-52 - i * 16}px) scale(1.7) rotate(-14deg)`, opacity: 0 }
+                    ],
+                    { duration: 2400, easing: "ease-out" }
+                );
+                if (anim && anim.finished) anim.finished.then(() => cloud.remove()).catch(() => cloud.remove());
+                else setTimeout(() => cloud.remove(), 2500);
+            } else {
+                setTimeout(() => cloud.remove(), 2500);
+            }
+        }, i * 300);
+    }
+    setTimeout(() => {
+        if (!state.melted && !state.isSleeping) {
+            flashExpression("idle", 2400);
+            say(randomItem(PHRASES.pum));
+        }
+    }, 650);
+    return 5200;
+}
+
+/* =====================================================
+   LEMBRETES DE SAÚDE PRO USUÁRIO
+   Água a cada 1h, movimento a cada ~50min (defasados).
+   Não interrompem explosão/derretimento/metralhadora,
+   sono, banheiro nem a rotina da cama: adiam.
+===================================================== */
+
+function healthReminderBlocked() {
+    return state.melted || state.exploding || state.isSleeping ||
+        state.inBathroom || state.atTable || state.bedState === "making" ||
+        state.bedState === "jumping" ||
+        Date.now() < state.bubbleUntil - 1500;
+}
+
+function checkHealthReminders() {
+    const now = Date.now();
+    if (healthReminderBlocked()) return false;
+
+    if (now >= state.nextWaterAt) {
+        state.nextWaterAt = now + 60 * 60 * 1000;
+        flashExpression(state.bestFriend ? "happy" : "grumpy", 3000);
+        spawnProp("🍶", { offsetX: 92, bottom: 78, duration: 5200, size: 44 });
+        setTimeout(() => spawnProp("💧", { mode: "float", offsetX: 70, size: 26 }), 900);
+        say(state.bestFriend
+            ? randomItem(PHRASES.aguaMelhorAmigo).replace("{nameTag}", nameTag())
+            : randomItem(PHRASES.aguaLembrete));
+        return true;
+    }
+
+    if (now >= state.nextMoveAt) {
+        state.nextMoveAt = now + 50 * 60 * 1000;
+        // Ele dá o exemplo: alonga e pula junto.
+        character.classList.add("is-stretching");
+        setTimeout(() => {
+            character.classList.remove("is-stretching");
+            character.classList.add("is-jumping");
+            setTimeout(() => character.classList.remove("is-jumping"), 1600);
+        }, 1150);
+        flashExpression(state.bestFriend ? "euphoric" : "happy", 3400);
+        say(state.bestFriend
+            ? randomItem(PHRASES.movimentoMelhorAmigo).replace("{nameTag}", nameTag())
+            : randomItem(PHRASES.movimentoLembrete));
+        return true;
+    }
+
+    return false;
+}
+
+/* =====================================================
+   REFEIÇÃO NA MESA (almoço 12h-13h30, jantar 18h-19h30)
+   Sem celular: regra da mãe. Ele reclama e espia escondido.
+===================================================== */
+
+function runMeal(ctx) {
+    clearRoutine();
+    hideBed();
+    state.bedState = "none";
+    const stageWidth = stage.clientWidth || 800;
+    const tableX = stageWidth / 2;
+    state.atTable = true;
+
+    tableElement.classList.add("is-visible");
+    character.classList.add("is-waddling");
+    moveTo(tableX, 1500);
+    say(randomItem(ctx.meal === "jantar" ? PHRASES.refeicaoJantar : PHRASES.refeicaoAlmoco));
+
+    later(() => {
+        if (state.melted) return;
+        character.classList.remove("is-waddling");
+        character.classList.add("is-chewing");
+        flashExpression("happy", 3200);
+    }, 1650);
+
+    // Reclamação do celular proibido.
+    later(() => {
+        if (state.melted || !state.atTable) return;
+        flashExpression("grumpy", 3000);
+        say(randomItem(PHRASES.refeicaoCelular));
+    }, 5200);
+
+    // Espiadinha escondida no celular embaixo da mesa.
+    later(() => {
+        if (state.melted || !state.atTable) return;
+        tableElement.classList.add("is-peeking");
+        flashExpression("surprised", 1600);
+        spawnProp("📱", { offsetX: 96, bottom: 66, duration: 1900, size: 30 });
+        later(() => tableElement.classList.remove("is-peeking"), 1900);
+        later(() => {
+            if (!state.melted && state.atTable) {
+                say(randomItem([
+                    "Não vi nada. Não tava olhando celular nenhum. Mastigando, ó.",
+                    "Era só pra ver as horas! Juro! ...e uma notificaçãozinha.",
+                    "Se minha mãe perguntar, eu tava olhando pro peixe. Só pro peixe."
+                ]));
+            }
+        }, 2100);
+    }, 9800);
+
+    // Repeteco!
+    later(() => {
+        if (state.melted || !state.atTable) return;
+        flashExpression("euphoric", 2600);
+        spawnProp("🐟", { offsetX: 0, bottom: 148, duration: 2600, size: 42 });
+        say(randomItem(PHRASES.refeicaoRepeteco));
+    }, 14200);
+
+    // Termina, levanta da mesa e volta à vida.
+    later(() => {
+        state.atTable = false;
+        if (state.melted) return;
+        character.classList.remove("is-chewing");
+        tableElement.classList.remove("is-visible", "is-peeking");
+        flashExpression("happy", 2400);
+        say(randomItem([
+            "Pronto, comi. Mesa liberada, celular liberado. LIBERDADE!",
+            "Refeição encerrada. Agora sim: tela, jogo e dignidade de volta.",
+            "Barriga cheia, celular na mão. A vida presta de novo."
+        ]));
+        character.classList.add("is-waddling");
+        moveRandomly(2200);
+        later(() => character.classList.remove("is-waddling"), 2300);
+    }, 18800);
+
+    return 19800;
+}
+
+function endMeal() {
+    state.atTable = false;
+    character.classList.remove("is-chewing");
+    tableElement.classList.remove("is-visible", "is-peeking");
+}
+
+/* =====================================================
    SONO
 ===================================================== */
 
@@ -2109,27 +3446,58 @@ function shouldSleep(ctx) {
 }
 
 function goToSleep(ctx, { silent = false } = {}) {
-    state.isSleeping = true;
-    character.classList.remove("is-dancing", "is-waddling", "is-sliding");
-    character.classList.add("is-sleeping");
-    setExpression("sleepy");
-    if (!silent) {
-        say(ctx.period === "tarde"
-            ? randomItem([
-                "Soneca da tarde. Não me acorda, pelo amor.",
-                "Vou capotar um pouquinho. Adolescente precisa.",
-                "Modo soneca: ativado. Plateia dispensada."
-            ])
-            : randomItem(PHRASES.capotando), 4600);
+    character.classList.remove("is-dancing", "is-waddling", "is-sliding", "is-jumping", "is-spinning");
+
+    if (silent) {
+        // Página abriu no horário de sono: ele já está na caminha.
+        clearRoutine();
+        state.bedBurned = false;
+        showBed({ instant: true });
+        character.style.transitionDuration = "0ms";
+        character.style.left = `${state.bedX}px`;
+        state.positionPx = state.bedX;
+        character.classList.add("is-on-bed", "is-lying");
+        bedCoverElement.classList.add("is-visible");
+        state.bedState = "sleeping";
+        state.isSleeping = true;
+        setExpression("sleepy");
+        updateMood(ctx);
+        return 6500;
     }
-    updateMood(ctx);
+
+    return bedtimeRoutine(ctx);
 }
 
 function wakeUp({ furious = false } = {}) {
-    if (!state.isSleeping) return;
+    if (!state.isSleeping) return false;
+    clearRoutine();
     state.isSleeping = false;
     character.classList.remove("is-sleeping");
     state.awakeUntil = Date.now() + 30000;
+
+    const wasInBed = state.bedState === "sleeping";
+    if (wasInBed) {
+        // Pula pra fora da cama.
+        leaveBed();
+        character.classList.add("is-jumping");
+        moveTo(Math.max(110, state.bedX - 185), 900);
+        setTimeout(() => character.classList.remove("is-jumping"), 1000);
+    }
+
+    if (furious && !state.bestFriend && wasInBed) {
+        // Acordou irritado: a cama paga o pato. FOGO.
+        state.annoyance = Math.min(100, state.annoyance + 15);
+        state.pendingWelcome = null;
+        burnBed();
+        updateMood();
+        return true;
+    }
+
+    if (wasInBed) {
+        // Cama fica um pouquinho e some sozinha.
+        state.bedState = "none";
+        later(() => hideBed(), 4200);
+    }
 
     if (state.pendingWelcome) {
         const welcome = state.pendingWelcome;
@@ -2151,6 +3519,7 @@ function wakeUp({ furious = false } = {}) {
         flashExpression("yawn", 1800);
     }
     updateMood();
+    return true;
 }
 
 function registerInteraction() {
@@ -2181,35 +3550,63 @@ function behaviorTick() {
     updateEnvironment(ctx);
     updateMood(ctx);
 
+    // Rotinas longas (mesa, banheiro, cama) não são interrompidas
+    // por outro comportamento autônomo.
+    if (state.atTable || state.inBathroom ||
+        state.bedState === "making" || state.bedState === "jumping") {
+        scheduleNextBehavior(4000);
+        return;
+    }
+
     if (state.isSleeping) {
         const deepSleep = ctx.period === "manha" || ctx.period === "manhaCedo";
         if (!deepSleep && Math.random() < 0.45) {
-            wakeUp();
-            say(randomItem([
-                "Acordei. Cadê comida? E que horas são, véi?",
-                "Levantei. Contra minha vontade, mas levantei.",
-                "Sono de adolescente é sagrado, mas a fome venceu."
-            ]), 4200);
-            scheduleNextBehavior(3200);
+            // Acordar sozinho de mau humor (segunda/domingo à noite)
+            // pode acabar em cama queimada.
+            const badMoodWake = !state.bestFriend &&
+                (ctx.dayMood === "segunda" || ctx.dayMood === "domingoNoite") &&
+                Math.random() < 0.55;
+            wakeUp({ furious: badMoodWake });
+            if (!badMoodWake) {
+                say(randomItem([
+                    "Acordei. Cadê comida? E que horas são, véi?",
+                    "Levantei. Contra minha vontade, mas levantei.",
+                    "Sono de adolescente é sagrado, mas a fome venceu."
+                ]), 4200);
+            }
+            scheduleNextBehavior(4200);
             return;
         }
         if (Math.random() < 0.45) {
             say(randomItem(PHRASES.sonoProfundo), 3800);
             spawnProp("💤", { mode: "float", offsetX: 65, size: 26 });
         }
-        scheduleNextBehavior(rand(5500, 9500));
+        scheduleNextBehavior(rand(7000, 11500));
+        return;
+    }
+
+    // Lembretes de saúde têm prioridade, mas nunca interrompem
+    // estados críticos (a função adia sozinha nesses casos).
+    if (checkHealthReminders()) {
+        scheduleNextBehavior(rand(7000, 9000));
         return;
     }
 
     if (shouldSleep(ctx)) {
-        goToSleep(ctx);
-        scheduleNextBehavior(6500);
+        const routineMs = goToSleep(ctx);
+        scheduleNextBehavior(routineMs + rand(3500, 5500));
         return;
     }
 
     const behavior = pickBehavior(ctx);
     const duration = behavior.run(ctx) || 3000;
-    scheduleNextBehavior(duration + rand(1100, 3000));
+    // Ritmo espaçado: a próxima ação só vem depois que a fala
+    // atual terminou de ser lida, com uma pausa de respiro.
+    const bubbleWait = state.bubbleUntil - Date.now();
+    scheduleNextBehavior(Math.max(
+        duration + rand(2600, 5000),
+        bubbleWait + rand(2200, 4200)
+    ));
 }
 
 /* =====================================================
@@ -2301,11 +3698,23 @@ function explode(cause = "cliques") {
     saveMemory();
     state.melted = true;
     state.isSleeping = false;
+    state.meltClicks = 0;
+    state.gunman = false;
+    state.gunmanShots = 0;
     clearTimeout(state.behaviorTimeout);
     clearTimeout(state.expressionTimeout);
+    clearRoutine();
+    endBathroom();
+    endMeal();
+    hideBed();
+    leaveBed();
     hideBubble();
 
-    character.classList.remove("is-dancing", "is-waddling", "is-sliding", "is-sleeping", "is-furious");
+    character.classList.remove(
+        "is-dancing", "is-waddling", "is-sliding", "is-sleeping",
+        "is-furious", "is-jumping", "is-spinning", "is-working-out",
+        "is-patting", "is-struggling"
+    );
     remainsElement.style.left = `${characterCenterX()}px`;
 
     // Flash + partículas + personagem some.
@@ -2335,7 +3744,11 @@ function explode(cause = "cliques") {
 
 function restoreFromMelt() {
     if (!state.melted) return;
+    const wasGunman = state.gunman;
     state.melted = false;
+    state.gunman = false;
+    state.gunmanShots = 0;
+    state.meltClicks = 0;
     state.annoyance = 35;
     state.clicks = 0;
     state.lastInteraction = Date.now();
@@ -2343,8 +3756,12 @@ function restoreFromMelt() {
     if (state.meltFrame) cancelAnimationFrame(state.meltFrame);
     state.meltFrame = null;
     meltDisplacement.setAttribute("scale", "0");
-    document.body.classList.remove("is-melted");
+    document.body.classList.remove("is-melted", "is-gunman");
     dripsElement.innerHTML = "";
+    darknessElement.classList.remove("is-visible");
+    gunmanElement.classList.remove("is-visible", "is-recoiling");
+    meltHintText.innerHTML =
+        "💀 A tela derreteu... escreve <strong>\"caguei\"</strong> aí embaixo pra desfazer essa merda.";
 
     character.classList.remove("is-exploded");
     character.classList.add("is-respawning");
@@ -2355,16 +3772,134 @@ function restoreFromMelt() {
 
     setExpression("grumpy");
     updateMood();
-    say(state.lastExplosionCause === "beta"
-        ? randomItem(PHRASES.renasceuBeta)
-        : randomItem(PHRASES.renasceu), 5600);
+    say(wasGunman
+        ? randomItem(PHRASES.renasceuMetralhadora)
+        : state.lastExplosionCause === "beta"
+            ? randomItem(PHRASES.renasceuBeta)
+            : randomItem(PHRASES.renasceu), 5600);
     state.lastExplosionCause = null;
     scheduleNextBehavior(5200);
+}
+
+/* =====================================================
+   CLICOU NO DERRETIMENTO? METRALHADORA NO ESCURO
+   5+ cliques com a tela derretida e ele volta armado,
+   obrigando o usuário a pedir desculpas com "caguei".
+===================================================== */
+
+function enterGunmanMode() {
+    state.gunman = true;
+    state.gunmanShots = 0;
+    document.body.classList.add("is-gunman");
+    gunmanBodyElement.innerHTML = SVG_EXPRESSIONS.grumpy;
+    darknessElement.classList.add("is-visible");
+    gunmanElement.classList.add("is-visible");
+    meltHintText.innerHTML =
+        "🔫 Ele tá ARMADO. Escreve <strong>\"caguei\"</strong> e pede desculpas. AGORA.";
+    say(randomItem(PHRASES.metralhadoraEntrada), 6500);
+    setTimeout(() => fireWarningShots(true), 900);
+}
+
+function fireWarningShots(first = false) {
+    if (!state.gunman) return;
+    state.gunmanShots += 1;
+
+    gunmanElement.classList.add("is-recoiling");
+    stage.classList.remove("is-shaking");
+    // Reinicia a animação de tremor do cenário.
+    void stage.offsetWidth;
+    stage.classList.add("is-shaking");
+    setTimeout(() => {
+        gunmanElement.classList.remove("is-recoiling");
+        stage.classList.remove("is-shaking");
+    }, 420);
+
+    // Cápsulas voando.
+    for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+            const casing = document.createElement("span");
+            casing.className = "penguh-casing";
+            casing.style.left = `${stage.clientWidth / 2 + rand(40, 110)}px`;
+            casing.style.bottom = `${rand(120, 190)}px`;
+            stage.appendChild(casing);
+            if (typeof casing.animate === "function") {
+                const anim = casing.animate(
+                    [
+                        { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+                        { transform: `translate(${rand(30, 90)}px, ${rand(90, 150)}px) rotate(${rand(240, 620)}deg)`, opacity: 0 }
+                    ],
+                    { duration: 780, easing: "cubic-bezier(.2,.7,.4,1)" }
+                );
+                if (anim && anim.finished) anim.finished.then(() => casing.remove()).catch(() => casing.remove());
+                else setTimeout(() => casing.remove(), 850);
+            } else {
+                setTimeout(() => casing.remove(), 850);
+            }
+        }, i * 90);
+    }
+
+    if (!first) {
+        const lines = PHRASES.metralhadora;
+        const line = lines[Math.min(state.gunmanShots - 2, lines.length - 1)];
+        say(line, 5600);
+    }
+}
+
+function registerMeltClick() {
+    state.meltClicks += 1;
+    if (!state.gunman) {
+        // Feedback: os restos tremem de raiva.
+        if (typeof remainsElement.animate === "function") {
+            remainsElement.animate(
+                [
+                    { transform: "translateX(-50%) rotate(0deg)" },
+                    { transform: "translateX(calc(-50% - 6px)) rotate(-4deg)" },
+                    { transform: "translateX(calc(-50% + 6px)) rotate(4deg)" },
+                    { transform: "translateX(-50%) rotate(0deg)" }
+                ],
+                { duration: 320 }
+            );
+        }
+        if (state.meltClicks === 3) {
+            meltHintText.innerHTML =
+                "💀 Ele tá ouvindo você clicar no derretimento... para com isso. Escreve <strong>\"caguei\"</strong>.";
+        }
+        if (state.meltClicks >= 5) enterGunmanMode();
+        return;
+    }
+    fireWarningShots();
 }
 
 function handleCharacterInteraction() {
     if (state.melted || state.exploding) return;
     registerInteraction();
+
+    if (state.inBathroom) {
+        // Clicar nele no banheiro: falta de privacidade imperdoável.
+        state.annoyance = Math.min(100, state.annoyance + 7);
+        state.lastClickAt = Date.now();
+        updateMood();
+        if (state.annoyance >= 100) {
+            explode();
+            return;
+        }
+        flashExpression("grumpy", 2200);
+        say(randomItem(PHRASES.banheiroClique));
+        return;
+    }
+
+    if (state.atTable && !state.bestFriend) {
+        state.annoyance = Math.min(100, state.annoyance + 5);
+        state.lastClickAt = Date.now();
+        updateMood();
+        if (state.annoyance >= 100) {
+            explode();
+            return;
+        }
+        flashExpression("grumpy", 2000);
+        say(randomItem(PHRASES.refeicaoClique));
+        return;
+    }
 
     if (state.bestFriend) {
         // Clique de melhor amigo é carinho: irritação não sobe, nunca explode.
@@ -2788,6 +4323,11 @@ function handleChatMessage(rawMessage) {
             restoreFromMelt();
             return true;
         }
+        if (state.gunman && message) {
+            // Armado, ele não aceita outra resposta que não desculpas.
+            fireWarningShots();
+            return false;
+        }
         // Derretido: só "caguei" resolve. O resto é silêncio e gosma.
         return false;
     }
@@ -2830,9 +4370,16 @@ function handleChatMessage(rawMessage) {
         return true;
     }
 
-    const response = state.bestFriend
+    let response = state.bestFriend
         ? getBestFriendResponse(message, ctx)
         : getChatResponse(message, ctx);
+
+    if (state.atTable) {
+        // Respondendo de boca cheia, entre uma garfada e outra.
+        response = Math.random() < 0.5
+            ? `Mmf. ${response} *mastiga*`
+            : `${response} (de boca cheia, desculpa)`;
+    }
 
     // Conversar não acalma o Penguh. Às vezes até irrita um tiquinho.
     // (Pro melhor amigo, jamais.)
@@ -2882,6 +4429,13 @@ character.addEventListener("keydown", (event) => {
     }
 });
 
+/* Cliques no cenário com a tela derretida são provocação:
+   5 deles e ele volta armado no escuro. */
+stage.addEventListener("click", () => {
+    if (!state.melted) return;
+    registerMeltClick();
+});
+
 chatForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const message = chatInput.value;
@@ -2899,7 +4453,8 @@ document.addEventListener("visibilitychange", () => {
     updateEnvironment(ctx);
     updateMood(ctx);
     state.lastInteraction = Date.now();
-    if (!state.melted) {
+    if (!state.melted && !state.inBathroom && !state.atTable &&
+        state.bedState !== "making" && state.bedState !== "jumping") {
         say(randomItem([
             "Ah, você voltou. Eu nem percebi. Mentira, percebi.",
             "Voltou? Eu continuei vivendo sem você. Foi ótimo.",
@@ -3071,6 +4626,19 @@ function initPenguh() {
     if (shouldSleep(ctx)) {
         goToSleep(ctx, { silent: true });
         scheduleNextBehavior(rand(4500, 7500));
+    } else if (ctx.meal && Math.random() < 0.82) {
+        // Entrou na hora da refeição? Provavelmente ele já está na mesa.
+        applyMoodExpression(ctx);
+        const mealMs = runMeal(ctx);
+        scheduleNextBehavior(mealMs + rand(3000, 5000));
+        if (state.pendingWelcome) {
+            setTimeout(() => {
+                if (!state.pendingWelcome || state.melted) return;
+                const welcome = state.pendingWelcome;
+                state.pendingWelcome = null;
+                say(welcome, 5600);
+            }, 2600);
+        }
     } else {
         applyMoodExpression(ctx);
         behaviorTick();
