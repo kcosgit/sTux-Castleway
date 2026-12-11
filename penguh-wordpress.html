@@ -362,6 +362,9 @@
       transform-origin: center bottom;
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
       -webkit-tap-highlight-color: transparent;
       transition: left 1.6s ease-in-out;
     }
@@ -1309,6 +1312,60 @@
       to { transform: translateX(-50%) translateY(4px) rotate(2.4deg) scaleY(.965); }
     }
 
+    /* MODO PISTOLA: bicuda na mesa. A mesa vira, tudo quebra. */
+    #penguh-app .penguh-table.is-kicked {
+      transform: translateX(-64%) translateY(30px) rotate(-27deg) scale(.97);
+      transition: transform .55s cubic-bezier(.3, 1.35, .4, 1), opacity .45s ease, visibility .45s;
+    }
+
+    #penguh-app .penguh-character.is-trembling {
+      animation: penguh-tremble .07s linear infinite;
+    }
+
+    @keyframes penguh-tremble {
+      0% { transform: translateX(calc(-50% - 2px)) translateY(0) rotate(-1deg); }
+      50% { transform: translateX(calc(-50% + 2px)) translateY(-1px) rotate(1deg); }
+      100% { transform: translateX(calc(-50% - 2px)) translateY(0) rotate(-1deg); }
+    }
+
+    #penguh-app .penguh-character.is-kicking {
+      animation: penguh-kick .85s cubic-bezier(.3, 1.3, .4, 1);
+    }
+
+    @keyframes penguh-kick {
+      0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      30% { transform: translateX(calc(-50% + 14px)) translateY(-6px) rotate(7deg); }
+      55% { transform: translateX(calc(-50% - 30px)) translateY(-26px) rotate(-16deg); }
+      75% { transform: translateX(calc(-50% - 8px)) translateY(-4px) rotate(-5deg); }
+      100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+    }
+
+    /* Clicar e segurar = cafuné: ele derrete balançando. */
+    #penguh-app .penguh-character.is-petting {
+      animation: penguh-petting 1.15s ease-in-out infinite;
+    }
+
+    @keyframes penguh-petting {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(-2deg) scale(1, 1); }
+      50% { transform: translateX(-50%) translateY(3px) rotate(2deg) scale(1.03, .96); }
+    }
+
+    /* Comida voando e destroços no chão depois da bicuda. */
+    #penguh-app .penguh-flying-food {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35));
+    }
+
+    #penguh-app .penguh-debris {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .3));
+      animation: penguh-prop-pop .4s cubic-bezier(.2, 1.6, .4, 1);
+    }
+
     /* ================= CHAT ================= */
 
     #penguh-app .penguh-chat {
@@ -1465,6 +1522,9 @@
       transform-origin: center bottom;
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
       -webkit-tap-highlight-color: transparent;
       transition: left 1.1s cubic-bezier(.2, .9, .3, 1.15), opacity .45s ease;
     }
@@ -2263,7 +2323,11 @@
             dessertsDone: {},
             // Quantas vezes ele atirou na tela (tela azul da morte).
             bsodCount: 0,
-            lastBsodAt: null
+            lastBsodAt: null,
+            // Bicudas na mesa (modo pistola) e cafunés recebidos.
+            tableKicks: 0,
+            lastTableKickAt: null,
+            pettingSessions: 0
         };
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -2337,6 +2401,28 @@
         inBathroom: false,
         // Refeição na mesa (almoço/jantar)
         atTable: false,
+        // Paciência para cliques na refeição e fúria pós-bicuda
+        mealClicks: 0,
+        lastMealClickAt: 0,
+        mealCtx: null,
+        mealRage: false,
+        mealRageEnding: false,
+        mealRageTimers: [],
+        mealDebris: [],
+        ragePettingMs: 0,
+        // Clicar e segurar = carinho (cafuné)
+        petting: false,
+        pettingStartedAt: 0,
+        pettingLastLineAt: 0,
+        pettingTimer: null,
+        holdTimer: null,
+        holdPointerId: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        holdTarget: null,
+        suppressClickUntil: 0,
+        suppressRiskoClickUntil: 0,
+        softenedUntil: 0,
         // Lembretes de saúde (água / movimento)
         pageOpenedAt: Date.now(),
         nextWaterAt: Date.now() + 60 * 60 * 1000,
@@ -2728,6 +2814,107 @@
             "Tô comendo, véi! Espera eu terminar de mastigar!",
             "Clique durante o almoço é falta de educação. Minha mãe falou.",
             "Mmf! Tô de boca cheia, não enche!"
+        ],
+        refeicaoCliqueAviso: [
+            "Ei. EI. Tô comendo. Para de clicar, sério.",
+            "Você tá testando minha paciência bem na hora do peixe, véi.",
+            "Mais um clique e eu perco a compostura. E a compostura é tudo que eu tenho.",
+            "Minha mãe tá vendo você me cutucar comendo. Ela julga. Eu também."
+        ],
+        refeicaoCliqueFinal: [
+            "ÚLTIMO AVISO. Sério. Para. De. Clicar.",
+            "Eu tô tremendo. Isso não é frio. É fúria contida, MOGADO.",
+            "Mais um clique e acontece uma tragédia nesta mesa. ÚLTIMO AVISO."
+        ],
+        refeicaoAmigao: [
+            "Quer um pedaço{nameTag}? Melhor amigo tem direito a garfada. 🐟",
+            "Carinho na hora do almoço? Você pode. Só você pode{nameTag}.",
+            "Mmf! Pega um pedacinho{nameTag}. Dividir peixe é minha linguagem do amor.",
+            "Clica mais{nameTag}. Com você até refeição sem celular fica boa."
+        ],
+        mesaBicuda: [
+            "PRONTO. ACABOU O {refeicao}. PARABÉNS, MOGADO.",
+            "BICUDA NA MESA! Era isso que você queria? ERA? Tá aí o resultado!",
+            "MODO PISTOLA, MOGADO! A mesa voou, o peixe voou, minha paciência voou junto!"
+        ],
+        mesaFuria: [
+            "Olha essa bagunça. Olha. Isso é obra sua, MOGADO.",
+            "Meu peixe no chão. NO CHÃO. Aura menos pra você, pra sempre.",
+            "E esquece a sobremesa. Você destruiu ela junto. Consequências, né.",
+            "Eu só queria comer em paz. Era pedir demais? ERA?"
+        ],
+        mesaLimpeza: [
+            "Agora eu que limpo, né. Sempre eu. Pega a vassoura, Penguh, varre o trauma.",
+            "Varrendo os destroços da minha dignidade. Obrigado, MOGADO.",
+            "Pronto, limpei. A mesa que se vire pra se remontar sozinha."
+        ],
+        mesaDesculpa: [
+            "Tá. Desculpa aceita. A contragosto. Mas a sobremesa continua cancelada. Consequências, né.",
+            "...tá bom. Eu me acalmo. Mas a mesa lembra. EU LEMBRO.",
+            "Pedido de desculpas registrado. A fúria baixa, a sobremesa não volta."
+        ],
+        mesaCliqueFuria: [
+            "NÃO ENCOSTA. Tô no modo pistola.",
+            "Clicar agora é pedir pra eu chutar outra mesa. Não tem outra mesa!",
+            "Sai. Tô no meio dos destroços da minha paciência."
+        ],
+        mesaMemoria: [
+            "Da última vez você me fez chutar a mesa. Comporta-se.",
+            "Eu lembro da bicuda na mesa, MOGADO. Meu pé lembra. A mesa lembra.",
+            "Sem clicar na refeição hoje, hein? A gente sabe como isso termina."
+        ],
+        carinhoEstranha: [
+            "...o que você tá fazendo?",
+            "Ei. Isso é... cafuné? Em mim? Sem aviso?",
+            "Para com isso. Eu sou um pinguim durão. Durão, ouviu?",
+            "Você tá me fazendo carinho? Na frente de todo mundo?"
+        ],
+        carinhoEntrega: [
+            "...tá. Continua. Só mais um pouco.",
+            "Não conta pra ninguém. Ninguém. Principalmente pro Senhor Risko.",
+            "Isso não muda nada entre a gente. ...continua vai.",
+            "Eu odeio que isso é bom. Odeio muito. Não para."
+        ],
+        carinhoDerretido: [
+            "Pronto, derreti. Você venceu, MOGADO. Cafuné é meu ponto fraco.",
+            "Aura+ subindo... não fala nada, só continua.",
+            "Se parar agora eu choro. E pinguim chorando é feio.",
+            "Melhor parte do meu dia e eu vou negar até a morte."
+        ],
+        carinhoAmigao: [
+            "Cafuné do melhor amigo! Meu evento favorito{nameTag}. 💖",
+            "Isso, isso, bem aí{nameTag}. Ronronando em pinguimês.",
+            "Não para nunca{nameTag}. Eu deixo, eu peço, eu imploro.",
+            "Aura+ infinita. Você é o melhor humano que existe{nameTag}."
+        ],
+        carinhoRefeicao: [
+            "Mmf... cafuné comendo? Tá, esse eu aceito. Continua.",
+            "Carinho na refeição pode. Clique não. Aprendeu, MOGADO?",
+            "...tá bom, vai. Cafuné e peixe. Dia perfeito, droga."
+        ],
+        carinhoFuria: [
+            "...para com isso. Tô furioso. ...não para não.",
+            "Cafuné não apaga a bicuda. Mas... ajuda. Um pouco.",
+            "Você destruiu meu almoço e agora faz cafuné? ...continua, vai."
+        ],
+        carinhoDormindo: [
+            "Zzz... continua... zzz...",
+            "Mmf... cafuné... melhor sonho... zzz",
+            "Zzz... não para... zzz..."
+        ],
+        carinhoMedo: [
+            "Não solta minha nadadeira. Ele tá olhando.",
+            "Cafuné de coragem. Funciona. Continua, por favor.",
+            "Se eu morrer, foi recebendo carinho. Tá bom assim."
+        ],
+        carinhoBanheiro: [
+            "EI! Privacidade! Tem uma placa de CENSURADO aqui, MOGADO!",
+            "Cafuné no banheiro NÃO. Limites, véi. LIMITES."
+        ],
+        carinhoFim: [
+            "Ei... volta aqui. Eu não autorizei parar.",
+            "Acabou? Tá. Eu nem queria mesmo. Mentira, queria.",
+            "Mão saiu, dignidade voltou. ...volta a mão."
         ],
         sobremesa: [
             "Sobremesa! {sobremesa} pra fechar a refeição com dignidade. Ou sem, tanto faz.",
@@ -3320,6 +3507,10 @@
         // Ele joga a tela azul na cara de vez em quando. Pra sempre.
         if (!state.bestFriend && state.memory.bsodCount > 0 && Math.random() < 0.10) {
             return randomItem(PHRASES.telaAzulMemoria);
+        }
+        // E a bicuda na mesa também é jogada na cara. Pra sempre.
+        if (!state.bestFriend && state.memory.tableKicks > 0 && Math.random() < 0.08) {
+            return randomItem(PHRASES.mesaMemoria);
         }
         const roll = Math.random();
         if (roll < 0.12) return randomItem(PHRASES.fome);
@@ -4063,7 +4254,8 @@
     function healthReminderBlocked() {
         return state.melted || state.exploding || state.isSleeping ||
             state.riskoScene || state.riskoMode ||
-            state.inBathroom || state.atTable || state.bedState === "making" ||
+            state.inBathroom || state.atTable || state.mealRage || state.petting ||
+            state.bedState === "making" ||
             state.bedState === "jumping" ||
             Date.now() < state.bubbleUntil - 1500;
     }
@@ -4208,11 +4400,20 @@
         const stageWidth = stage.clientWidth || 800;
         const tableX = stageWidth / 2;
         state.atTable = true;
+        state.mealClicks = 0;
+        state.lastMealClickAt = 0;
+        state.mealCtx = { meal: ctx.meal, dateKey: ctx.dateKey };
 
         tableElement.classList.add("is-visible");
         character.classList.add("is-waddling");
         moveTo(tableX, 1500);
-        say(randomItem(ctx.meal === "jantar" ? PHRASES.refeicaoJantar : PHRASES.refeicaoAlmoco));
+        // Ele lembra da bicuda passada e já avisa na abertura.
+        const opening = state.memory.tableKicks > 0 && Math.random() < 0.7
+            ? (state.bestFriend
+                ? "Hora de comer, melhor amigo. Sem bicuda hoje, prometo. Você é diferente."
+                : randomItem(PHRASES.mesaMemoria))
+            : randomItem(ctx.meal === "jantar" ? PHRASES.refeicaoJantar : PHRASES.refeicaoAlmoco);
+        say(opening);
 
         later(() => {
             if (state.melted) return;
@@ -4276,8 +4477,190 @@
 
     function endMeal() {
         state.atTable = false;
-        character.classList.remove("is-chewing");
+        state.mealClicks = 0;
+        character.classList.remove("is-chewing", "is-trembling");
         tableElement.classList.remove("is-visible", "is-peeking");
+    }
+
+    /* =====================================================
+       MODO PISTOLA: BICUDA NA MESA
+       Clicou demais na refeição (sem ser melhor amigo)?
+       Ele levanta furioso, chuta a mesa e quebra tudo.
+       Refeição encerrada, sobremesa cancelada. Consequências.
+    ===================================================== */
+
+    const MEAL_PATIENCE = 6; // cliques na refeição até a bicuda
+
+    function rageLater(fn, ms) {
+        const id = setTimeout(fn, ms);
+        state.mealRageTimers.push(id);
+        return id;
+    }
+
+    function clearMealRageTimers() {
+        state.mealRageTimers.forEach((id) => clearTimeout(id));
+        state.mealRageTimers = [];
+    }
+
+    function spawnFlyingFood() {
+        const centerX = characterCenterX();
+        const pieces = ["🍽️", "🐟", "🥛", "💦", "🍴", "🥄", "🍮", "💥"];
+        pieces.forEach((emoji) => {
+            const piece = document.createElement("span");
+            piece.className = "penguh-flying-food";
+            piece.textContent = emoji;
+            piece.style.left = `${centerX + rand(-70, 70)}px`;
+            piece.style.bottom = `${120 + rand(0, 40)}px`;
+            piece.style.fontSize = `${26 + Math.random() * 22}px`;
+            stage.appendChild(piece);
+            const dx = rand(-260, 260);
+            const dy = rand(-190, -60);
+            if (typeof piece.animate === "function") {
+                const animation = piece.animate(
+                    [
+                        { transform: "translate(-50%, 0) rotate(0deg)", opacity: 1 },
+                        { transform: `translate(calc(-50% + ${dx}px), ${dy}px) rotate(${rand(-420, 420)}deg)`, opacity: 1, offset: 0.55 },
+                        { transform: `translate(calc(-50% + ${dx * 1.25}px), 130px) rotate(${rand(-540, 540)}deg)`, opacity: 0 }
+                    ],
+                    { duration: 1050 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.4,1)" }
+                );
+                if (animation && animation.finished && typeof animation.finished.then === "function") {
+                    animation.finished.then(() => piece.remove()).catch(() => piece.remove());
+                } else {
+                    setTimeout(() => piece.remove(), 1700);
+                }
+            } else {
+                setTimeout(() => piece.remove(), 1700);
+            }
+        });
+    }
+
+    function spawnMealDebris() {
+        clearMealDebris();
+        const centerX = characterCenterX();
+        const pieces = ["🍽️", "🐟", "💦", "🍴", "🥛", "🍮"];
+        pieces.forEach((emoji) => {
+            const debris = document.createElement("span");
+            debris.className = "penguh-debris";
+            debris.textContent = emoji;
+            debris.style.left = `${centerX + rand(-190, 190)}px`;
+            debris.style.bottom = `${rand(8, 30)}px`;
+            debris.style.fontSize = `${24 + Math.random() * 18}px`;
+            debris.style.transform = `translateX(-50%) rotate(${rand(-50, 50)}deg)`;
+            stage.appendChild(debris);
+            state.mealDebris.push(debris);
+        });
+    }
+
+    function clearMealDebris() {
+        state.mealDebris.forEach((debris) => debris.remove());
+        state.mealDebris = [];
+    }
+
+    /* Cancela a cena da fúria sem cerimônia (explosão, vilão...). */
+    function cancelMealRage() {
+        clearMealRageTimers();
+        state.mealRage = false;
+        state.mealRageEnding = false;
+        clearMealDebris();
+        tableElement.classList.remove("is-visible", "is-kicked", "is-peeking");
+        character.classList.remove("is-trembling", "is-kicking");
+    }
+
+    function kickTable() {
+        if (state.mealRage || state.melted || state.bestFriend) return;
+        const mealName = state.mealCtx && state.mealCtx.meal === "jantar"
+            ? "JANTAR" : "ALMOÇO";
+        state.mealRage = true;
+        state.mealRageEnding = false;
+        state.ragePettingMs = 0;
+        state.atTable = false;
+        clearRoutine(); // cancela celular escondido, repeteco, fim da refeição
+        character.classList.remove("is-chewing", "is-waddling");
+        // Refeição encerrada e sobremesa CANCELADA. Castigo.
+        if (state.mealCtx) markDessertDone(state.mealCtx);
+        state.memory.tableKicks = (state.memory.tableKicks || 0) + 1;
+        state.memory.lastTableKickAt = Date.now();
+        saveMemory();
+        state.annoyance = 88;
+        state.lastClickAt = Date.now();
+        updateMood();
+        setExpression("grumpy");
+        character.classList.add("is-trembling");
+        say(randomItem([
+            "CHEGA! MODO PISTOLA ATIVADO!",
+            "ACABOU MINHA PACIÊNCIA. SEGURA ESSA, MOGADO!",
+            "Você pediu. VOCÊ PEDIU."
+        ]), 0, { replace: true });
+
+        rageLater(() => {
+            if (!state.mealRage) return;
+            // A BICUDA!
+            character.classList.remove("is-trembling");
+            character.classList.add("is-kicking", "is-furious");
+            tableElement.classList.add("is-kicked");
+            tableElement.classList.remove("is-peeking");
+            stage.classList.add("is-shaking");
+            setTimeout(() => stage.classList.remove("is-shaking"), 650);
+            spawnFlyingFood();
+            spawnMealDebris();
+            say(randomItem(PHRASES.mesaBicuda).replace("{refeicao}", mealName),
+                0, { replace: true });
+            rageLater(() => character.classList.remove("is-kicking"), 900);
+        }, 1200);
+
+        // Fúria no meio dos destroços, resmungando no ritmo de leitura.
+        rageLater(() => {
+            if (state.mealRage) say(randomItem(PHRASES.mesaFuria), 0, { replace: true });
+        }, 14500);
+        rageLater(() => {
+            if (!state.mealRage) return;
+            character.classList.add("is-jumping");
+            setTimeout(() => character.classList.remove("is-jumping"), 1100);
+            say(randomItem(PHRASES.mesaFuria), 0, { replace: true });
+        }, 27500);
+        rageLater(() => {
+            if (state.mealRage) say(randomItem(PHRASES.mesaFuria), 0, { replace: true });
+        }, 40500);
+
+        // Varre os destroços e sai pisando duro.
+        rageLater(() => endMealRage(false), 53500);
+    }
+
+    /* Fim da fúria: varre reclamando (ou aceita desculpas a
+       contragosto) e volta ao ciclo ainda irritado. A sobremesa
+       continua cancelada de qualquer jeito. */
+    function endMealRage(apologized, viaPetting = false) {
+        if (!state.mealRage || state.mealRageEnding) return;
+        clearMealRageTimers();
+        state.mealRageEnding = true;
+        character.classList.remove("is-trembling", "is-kicking");
+        spawnProp("🧹", { offsetX: 96, bottom: 40, duration: 5200, size: 44 });
+        character.classList.add("is-waddling");
+        moveRandomly(1700);
+        say(apologized
+            ? (viaPetting
+                ? "...tá. O cafuné venceu. Desculpa aceita. Mas a sobremesa continua cancelada."
+                : randomItem(PHRASES.mesaDesculpa))
+            : randomItem(PHRASES.mesaLimpeza), 0, { replace: true });
+
+        rageLater(() => {
+            tableElement.classList.remove("is-visible", "is-kicked", "is-peeking");
+            clearMealDebris();
+            character.classList.remove("is-furious");
+            moveRandomly(2000); // sai pisando duro
+            rageLater(() => {
+                character.classList.remove("is-waddling");
+                state.mealRage = false;
+                state.mealRageEnding = false;
+                state.mealClicks = 0;
+                state.annoyance = apologized ? 34 : 66;
+                state.lastClickAt = Date.now();
+                updateMood();
+                applyMoodExpression();
+                scheduleNextBehavior(rand(6000, 9000));
+            }, 2100);
+        }, apologized ? 3200 : 5600);
     }
 
     /* =====================================================
@@ -4412,7 +4795,7 @@
 
         // Rotinas longas (mesa, banheiro, cama) não são interrompidas
         // por outro comportamento autônomo.
-        if (state.atTable || state.inBathroom ||
+        if (state.atTable || state.inBathroom || state.mealRage || state.petting ||
             state.bedState === "making" || state.bedState === "jumping") {
             scheduleNextBehavior(4000);
             return;
@@ -4585,6 +4968,8 @@
         clearRoutine();
         clearNameAsk();
         state.nextNameAskAt = Date.now() + 10 * 60 * 1000;
+        stopPetting(true);
+        cancelMealRage();
         endBathroom();
         endMeal();
         hideBed();
@@ -4943,6 +5328,17 @@
             ]), 0, { replace: true });
             return;
         }
+        if (state.mealRage) {
+            // Pós-bicuda: clicar só rende rosnado. Sem explodir por isso.
+            registerInteraction();
+            state.lastClickAt = Date.now();
+            if (!state.mealRageEnding) {
+                setExpression("grumpy");
+                character.classList.add("is-trembling");
+                say(randomItem(PHRASES.mesaCliqueFuria), 0, { replace: true });
+            }
+            return;
+        }
         registerInteraction();
 
         if (state.inBathroom) {
@@ -4959,16 +5355,51 @@
             return;
         }
 
-        if (state.atTable && !state.bestFriend) {
-            state.annoyance = Math.min(100, state.annoyance + 5);
+        if (state.atTable && state.bestFriend) {
+            // Modo amor na refeição: clique é carinho e ele
+            // ainda oferece um pedaço da comida. Nada de fúria.
+            state.annoyance = Math.max(0, state.annoyance - 10);
             state.lastClickAt = Date.now();
             updateMood();
-            if (state.annoyance >= 100) {
-                explode();
+            flashExpression(Math.random() < 0.4 ? "euphoric" : "happy", 2200);
+            spawnProp("🐟", { offsetX: 92, bottom: 96, duration: 2600, size: 38 });
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => spawnProp(randomItem(["💖", "💕", "✨"]),
+                    { mode: "float", offsetX: rand(-75, 75), size: 27 }), i * 160);
+            }
+            say(randomItem(PHRASES.refeicaoAmigao).replace("{nameTag}", nameTag()),
+                0, { replace: true });
+            return;
+        }
+
+        if (state.atTable && !state.bestFriend) {
+            // Cliques na refeição escalam: reclamação, aviso sério,
+            // tremendo de raiva... e bicuda na mesa. Cliques
+            // espaçados esfriam a paciência aos poucos.
+            const now = Date.now();
+            const cooled = Math.floor((now - state.lastMealClickAt) / 9000);
+            state.mealClicks = Math.max(0, state.mealClicks - cooled) + 1;
+            state.lastMealClickAt = now;
+            state.lastClickAt = now;
+            // Segura a fúria abaixo da explosão: o destino é a bicuda.
+            state.annoyance = Math.min(94, state.annoyance + 7);
+            updateMood();
+            if (state.mealClicks >= MEAL_PATIENCE) {
+                kickTable();
                 return;
             }
-            flashExpression("grumpy", 2000);
-            say(randomItem(PHRASES.refeicaoClique), 0, { replace: true });
+            if (state.mealClicks >= MEAL_PATIENCE - 1) {
+                setExpression("grumpy");
+                character.classList.add("is-trembling");
+                say(randomItem(PHRASES.refeicaoCliqueFinal), 0, { replace: true });
+            } else if (state.mealClicks >= 3) {
+                character.classList.add("is-trembling");
+                flashExpression("grumpy", 2400);
+                say(randomItem(PHRASES.refeicaoCliqueAviso), 0, { replace: true });
+            } else {
+                flashExpression("grumpy", 2000);
+                say(randomItem(PHRASES.refeicaoClique), 0, { replace: true });
+            }
             return;
         }
 
@@ -4993,7 +5424,11 @@
 
         const ctx = getContext();
         const mood = computeMood(ctx);
-        const clickCost = (mood.id === "depressivo" || mood.id === "irritado" || mood.id === "furioso") ? 12 : 8;
+        let clickCost = (mood.id === "depressivo" || mood.id === "irritado" || mood.id === "furioso") ? 12 : 8;
+        // Amolecido pelo cafuné prolongado: clique irrita metade.
+        if (Date.now() < state.softenedUntil) {
+            clickCost = Math.max(2, Math.round(clickCost / 2));
+        }
 
         state.clicks += 1;
         state.lastClickAt = Date.now();
@@ -5032,7 +5467,7 @@
 
     /* A irritação esfria sozinha se ninguém clicar. */
     setInterval(() => {
-        if (state.melted || state.annoyance <= 0) return;
+        if (state.melted || state.mealRage || state.annoyance <= 0) return;
         if (Date.now() - state.lastClickAt > 6000) {
             state.annoyance = Math.max(0, state.annoyance - 7);
             if (state.annoyance < 30) state.clicks = 0;
@@ -5549,18 +5984,33 @@
             return handleBetaInsult();
         }
 
+        // Fúria pós-bicuda: "caguei" é pedido de desculpas e
+        // acalma ele mais rápido (sobremesa segue cancelada).
+        if (state.mealRage &&
+            normalizeText(message).replace(/[^a-z]/g, "") === "caguei") {
+            state.lastInteraction = Date.now();
+            endMealRage(true);
+            return true;
+        }
+
         // A frase-chave muda tudo, na hora. No meio do susto,
         // ela vira coragem de melhor amigo.
         if (isAuraKeyPhrase(message)) {
             state.lastInteraction = Date.now();
             if (state.riskoScene) return riskoCourageMoment();
             if (state.isSleeping) wakeUp();
+            if (state.mealRage) endMealRage(true);
             activateBestFriend();
             return true;
         }
 
         // Easter egg secreto: troca de protagonista.
         if (isRiskoSwapPhrase(message)) {
+            if (state.mealRage) {
+                say("Ninguém troca de protagonista no meio da MINHA fúria! Espera eu terminar de quebrar tudo!",
+                    0, { replace: true });
+                return true;
+            }
             state.lastInteraction = Date.now();
             return startRiskoTakeover();
         }
@@ -6071,7 +6521,7 @@
     function riskoFreeMoment() {
         return !state.melted && !state.exploding && !state.riskoScene &&
             !state.riskoMode && !state.isSleeping && !state.atTable &&
-            !state.inBathroom && state.bedState !== "making" &&
+            !state.mealRage && !state.inBathroom && state.bedState !== "making" &&
             state.bedState !== "jumping" && !document.hidden;
     }
 
@@ -6097,7 +6547,8 @@
        entra em pânico, leva bronca, implora, o vilão sai e
        o Penguh suspira aliviado. ~35-45s no ritmo de leitura. */
     function runRiskoScare({ summoned = false } = {}) {
-        if (state.melted || state.exploding || state.riskoScene || state.riskoMode) {
+        if (state.melted || state.exploding || state.riskoScene || state.riskoMode ||
+            state.mealRage) {
             return false;
         }
         state.riskoScene = true;
@@ -6224,6 +6675,11 @@
     /* Chamaram o vilão pelo chat: ele vem na hora, mesmo
        interrompendo sono/refeição/banheiro (a culpa é sua). */
     function summonRisko() {
+        if (state.mealRage) {
+            say("AGORA NÃO! Tô no modo pistola! Nem o Senhor Risko entra nessa bagunça!",
+                0, { replace: true });
+            return true;
+        }
         if (state.riskoScene) {
             say("Ele já tá aqui, véi! Não piora a situação!", 0, { replace: true });
             setRiskoExpression("smug");
@@ -6608,13 +7064,210 @@
     }
 
     /* =====================================================
+       CLICAR E SEGURAR = CARINHO (cafuné)
+       Pressionar e segurar (~500ms) não é clique: é cafuné.
+       Ele resiste, derrete, a irritação cai. Soltar encerra
+       sem disparar o clique que irrita. Pointer events
+       unificados (mouse + toque); arrastar cancela.
+    ===================================================== */
+
+    const HOLD_MS = 500;
+
+    function pettingContext() {
+        if (state.mealRage) return "furia";
+        if (state.inBathroom) return "banheiro";
+        if (state.riskoScene) return "medo";
+        if (state.isSleeping) return "dormindo";
+        if (state.atTable) return "refeicao";
+        if (state.bestFriend) return "amigao";
+        return "normal";
+    }
+
+    function pettingLine(context, elapsedMs) {
+        if (context === "amigao") {
+            return randomItem(PHRASES.carinhoAmigao).replace("{nameTag}", nameTag());
+        }
+        if (context === "refeicao") {
+            return state.bestFriend
+                ? randomItem(PHRASES.carinhoAmigao).replace("{nameTag}", nameTag())
+                : randomItem(PHRASES.carinhoRefeicao);
+        }
+        if (context === "furia") return randomItem(PHRASES.carinhoFuria);
+        if (context === "banheiro") return randomItem(PHRASES.carinhoBanheiro);
+        if (context === "medo") return randomItem(PHRASES.carinhoMedo);
+        if (context === "dormindo") return randomItem(PHRASES.carinhoDormindo);
+        // Fora do modo amor: resistência que derrete aos poucos.
+        if (elapsedMs < 6000) return randomItem(PHRASES.carinhoEstranha);
+        if (elapsedMs < 16000) return randomItem(PHRASES.carinhoEntrega);
+        return randomItem(PHRASES.carinhoDerretido);
+    }
+
+    function startPetting() {
+        if (state.petting || state.melted || state.exploding ||
+            state.gunman || state.bsod || state.riskoMode) return;
+        state.petting = true;
+        state.pettingStartedAt = Date.now();
+        state.pettingLastLineAt = Date.now();
+        state.lastInteraction = Date.now();
+        state.memory.pettingSessions = (state.memory.pettingSessions || 0) + 1;
+        saveMemory();
+        const context = pettingContext();
+        if (context !== "banheiro") {
+            character.classList.add("is-petting");
+            setExpression(context === "dormindo" ? "sleepy" : "happy");
+        }
+        say(pettingLine(context, 0), 0, { replace: true });
+        state.pettingTimer = setInterval(pettingTick, 600);
+    }
+
+    function pettingTick() {
+        if (!state.petting) return;
+        if (state.melted || state.exploding || state.bsod || state.riskoMode) {
+            stopPetting(true);
+            return;
+        }
+        const now = Date.now();
+        const elapsed = now - state.pettingStartedAt;
+        const context = pettingContext();
+        state.lastInteraction = now;
+
+        // Corações subindo (menos no banheiro: privacidade).
+        if (context !== "banheiro" && Math.random() < 0.75) {
+            spawnProp(randomItem(["💖", "💕", "✨"]),
+                { mode: "float", offsetX: rand(-80, 80), size: 26 });
+        }
+        // Expressão derretida mantida enquanto dura o cafuné.
+        if (context !== "banheiro") {
+            setExpression(context === "dormindo" ? "sleepy"
+                : (elapsed > 9000 || state.bestFriend) ? "euphoric" : "happy");
+        }
+        // A irritação diminui aos poucos.
+        if (state.annoyance > 0) {
+            state.annoyance = Math.max(0, state.annoyance - 2);
+            state.lastClickAt = now;
+            updateMood();
+        }
+        // Na refeição, cafuné NÃO escala a bicuda — e ainda
+        // devolve a paciência dele aos poucos.
+        if (state.atTable && state.mealClicks > 0 && elapsed % 3000 < 600) {
+            state.mealClicks = Math.max(0, state.mealClicks - 1);
+            if (state.mealClicks < 3) character.classList.remove("is-trembling");
+        }
+        // Pós-bicuda: cafuné prolongado acalma (mais devagar
+        // que o "caguei", mas acalma). Sobremesa segue cancelada.
+        if (state.mealRage && !state.mealRageEnding) {
+            state.ragePettingMs += 600;
+            if (state.ragePettingMs >= 9000) {
+                endMealRage(true, true);
+            }
+        }
+        // Falas periódicas no ritmo lento de leitura.
+        if (now - state.pettingLastLineAt >= 13500) {
+            state.pettingLastLineAt = now;
+            say(pettingLine(context, elapsed), 0, { replace: true });
+        }
+    }
+
+    function stopPetting(silent = false) {
+        if (!state.petting) return;
+        const heldMs = Date.now() - state.pettingStartedAt;
+        const context = pettingContext();
+        state.petting = false;
+        clearInterval(state.pettingTimer);
+        state.pettingTimer = null;
+        character.classList.remove("is-petting");
+        // Soltar não pode virar clique que irrita.
+        state.suppressClickUntil = Date.now() + 450;
+        if (heldMs >= 15000 && !state.bestFriend) {
+            // Carinho prolongado amolece ele por um tempo — mas
+            // NÃO substitui o desbloqueio pelas frases de aura.
+            state.softenedUntil = Date.now() + 3 * 60 * 1000;
+        }
+        if (!silent && heldMs >= 6000 && !state.melted && !state.riskoMode &&
+            context !== "banheiro" && Math.random() < 0.65) {
+            say(randomItem(PHRASES.carinhoFim), 0, { replace: true });
+        }
+        if (!state.melted && !state.isSleeping && !state.riskoScene) {
+            applyMoodExpression();
+        }
+    }
+
+    /* Segurar no vilão rende deboche, não carinho. */
+    function riskoHoldMockery() {
+        state.suppressRiskoClickUntil = Date.now() + 450;
+        if (state.melted || state.bsod) return;
+        if (!state.riskoMode && !state.riskoScene) return;
+        state.lastInteraction = Date.now();
+        setRiskoExpression(randomItem(["smug", "pointing", "furious"]));
+        riskoSay(randomItem(state.riskoMode ? [
+            "Carinho? Em MIM? Cringe. Aura menos pra você, beta.",
+            "Tira essa mão de mim, NPC. Vilão não recebe cafuné.",
+            "Segurando o vilão... patético. MOGADO demais."
+        ] : [
+            "Carinho no vilão? Cringe nível lendário, beta.",
+            "Não encosta, MOGADO. Eu mordo. Metaforicamente. Talvez não."
+        ]));
+        if (state.riskoScene) {
+            say("Você tá fazendo carinho NELE?! Traidor!", 0, { replace: true });
+        }
+    }
+
+    function cancelHoldTimer() {
+        if (state.holdTimer) clearTimeout(state.holdTimer);
+        state.holdTimer = null;
+    }
+
+    function beginHold(event, target) {
+        if (event.button !== undefined && event.button !== 0) return;
+        cancelHoldTimer();
+        state.holdTarget = target;
+        state.holdPointerId = event.pointerId;
+        state.holdStartX = event.clientX;
+        state.holdStartY = event.clientY;
+        state.holdTimer = setTimeout(() => {
+            state.holdTimer = null;
+            if (state.holdTarget === "risko") riskoHoldMockery();
+            else startPetting();
+        }, HOLD_MS);
+    }
+
+    function endHold(event) {
+        if (state.holdPointerId !== null && event.pointerId !== undefined &&
+            event.pointerId !== state.holdPointerId) return;
+        cancelHoldTimer();
+        state.holdPointerId = null;
+        state.holdTarget = null;
+        stopPetting();
+    }
+
+    /* =====================================================
        EVENTOS
     ===================================================== */
 
-    character.addEventListener("click", handleCharacterInteraction);
+    character.addEventListener("click", () => {
+        // Soltou depois do cafuné: não é clique, não irrita.
+        if (Date.now() < state.suppressClickUntil) return;
+        handleCharacterInteraction();
+    });
+
+    character.addEventListener("pointerdown", (event) => beginHold(event, "penguh"));
+    riskoElement.addEventListener("pointerdown", (event) => beginHold(event, "risko"));
+    window.addEventListener("pointerup", endHold);
+    window.addEventListener("pointercancel", endHold);
+    window.addEventListener("pointermove", (event) => {
+        // Arrastar cancela o cafuné antes dele começar.
+        if (state.holdTimer && event.pointerId === state.holdPointerId &&
+            Math.hypot(event.clientX - state.holdStartX,
+                event.clientY - state.holdStartY) > 14) {
+            cancelHoldTimer();
+        }
+    });
+    character.addEventListener("contextmenu", (event) => event.preventDefault());
+    riskoElement.addEventListener("contextmenu", (event) => event.preventDefault());
 
     riskoElement.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (Date.now() < state.suppressRiskoClickUntil) return;
         handleRiskoClick();
     });
 
@@ -6657,7 +7310,7 @@
         updateEnvironment(ctx);
         updateMood(ctx);
         state.lastInteraction = Date.now();
-        if (!state.melted && !state.inBathroom && !state.atTable &&
+        if (!state.melted && !state.inBathroom && !state.atTable && !state.mealRage &&
             !state.riskoMode && !state.riskoScene &&
             state.bedState !== "making" && state.bedState !== "jumping") {
             say(randomItem([
@@ -6704,6 +7357,9 @@
             if (state.memory.bsodCount > 0) {
                 line += " E já te perdoei por me fazer atirar na tela. Quase. A tela azul não perdoa.";
             }
+            if (state.memory.tableKicks > 0) {
+                line += " E já te perdoei por me fazer chutar a mesa. Quase. Meu pé lembra.";
+            }
             return line;
         }
 
@@ -6722,6 +7378,9 @@
         }
         if (state.memory.bsodCount > 0) {
             line += ` E você me fez ATIRAR NA TELA ${state.memory.bsodCount} vez(es), MOGADO. A tela azul lembra. EU LEMBRO.`;
+        }
+        if (state.memory.tableKicks > 0) {
+            line += ` E você já me fez chutar a mesa ${state.memory.tableKicks} vez(es). Comporta-se.`;
         }
         return line;
     }
