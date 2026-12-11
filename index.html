@@ -869,45 +869,26 @@
       inset: 0;
     }
 
+    /* Bravão: visível no spotlight, balançando como chefão. */
+    .penguh-gunman.is-visible .penguh-gunman-body {
+      animation: penguh-bravo-sway 2.6s ease-in-out infinite alternate;
+      transform-origin: 50% 100%;
+    }
+
+    @keyframes penguh-bravo-sway {
+      from { transform: rotate(-1.6deg) translateY(0); }
+      to { transform: rotate(1.6deg) translateY(-4px); }
+    }
+
     .penguh-gunman-body svg {
       display: block;
       width: 100%;
       height: 100%;
       overflow: visible;
-      /* Silhueta: só o contorno dele no escuro. */
-      filter: brightness(0) drop-shadow(0 0 18px rgba(79, 195, 247, .35));
-    }
-
-    /* Olhos brilhando no escuro. */
-    .penguh-gunman-eyes {
-      position: absolute;
-      top: 24%;
-      left: 50%;
-      width: 74px;
-      height: 14px;
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    .penguh-gunman-eyes::before,
-    .penguh-gunman-eyes::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #ff5252;
-      box-shadow: 0 0 14px 4px rgba(255, 82, 82, .85);
-      animation: penguh-eyes-glow 1.1s ease-in-out infinite alternate;
-    }
-
-    .penguh-gunman-eyes::before { left: 6px; }
-    .penguh-gunman-eyes::after { right: 6px; }
-
-    @keyframes penguh-eyes-glow {
-      from { opacity: .65; }
-      to { opacity: 1; }
+      /* Nada de silhueta: cara de mal em destaque no escuro. */
+      filter: saturate(1.12) contrast(1.06)
+        drop-shadow(0 0 22px rgba(255, 82, 82, .38))
+        drop-shadow(0 10px 14px rgba(0, 0, 0, .75));
     }
 
     .penguh-gun {
@@ -975,8 +956,20 @@
     }
 
     body.is-gunman .penguh-melt-hint {
+      display: block;
       border-color: #ff5252;
       color: #ffcdd2;
+    }
+
+    /* Sem derretimento na cena armada, mas o chat continua
+       em destaque: é a única saída (escrever "caguei"). */
+    body.is-gunman .penguh-chat {
+      margin-top: 14px;
+      padding: 12px;
+      border: 3px solid #ff5252;
+      border-radius: 18px;
+      background: rgba(26, 5, 5, .96);
+      box-shadow: 0 0 0 4px rgba(255, 82, 82, .18), 0 14px 30px rgba(0, 0, 0, .5);
     }
 
     .penguh-stage.is-shaking {
@@ -1610,11 +1603,11 @@
       <div class="penguh-drips" id="penguhDrips" aria-hidden="true"></div>
       <div class="penguh-flash" id="penguhFlash" aria-hidden="true"></div>
 
-      <!-- Clicou demais no derretimento: escuro + metralhadora -->
+      <!-- Clicou demais no derretimento: o derretimento PARA,
+           escurece e ele surge bravão, de metralhadora -->
       <div class="penguh-darkness" id="penguhDarkness" aria-hidden="true"></div>
       <div class="penguh-gunman" id="penguhGunman" aria-hidden="true">
         <div class="penguh-gunman-body" id="penguhGunmanBody"></div>
-        <div class="penguh-gunman-eyes" aria-hidden="true"></div>
         <div class="penguh-gun" aria-hidden="true">
           <svg viewBox="0 0 196 74" role="img" aria-label="Metralhadora cartoon">
             <!-- coronha -->
@@ -1913,6 +1906,88 @@ const SVG_EXPRESSIONS = {
     yawn:      penguinSVG({ flippers: "out",   eyes: "sleepy",    beak: "yawn" }),
     surprised: penguinSVG({ flippers: "out",   eyes: "surprised", beak: "oh",       extra: "sweat" })
 };
+
+/* Penguh BRAVÃO da cena da metralhadora: chefão de filme
+   de ação. Peito estufado, nadadeira firme na arma, bandana
+   vermelha, sobrancelhas franzidas, pupilas vermelhas,
+   bico cerrado com dente de ouro e corrente no pescoço.
+   Mesmo viewBox/footprint das outras expressões. */
+const GUNMAN_SVG = `
+    <svg viewBox="0 0 160 178" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="80" cy="170" rx="56" ry="7" fill="#000" opacity=".3"/>
+        <!-- pés afastados, postura de durão -->
+        <ellipse cx="42" cy="164" rx="20" ry="8" fill="${BEAK}"
+                 stroke="${BEAK_DARK}" stroke-width="3.5"
+                 transform="rotate(-16 42 164)"/>
+        <ellipse cx="118" cy="164" rx="20" ry="8" fill="${BEAK}"
+                 stroke="${BEAK_DARK}" stroke-width="3.5"
+                 transform="rotate(16 118 164)"/>
+        <!-- nadadeira esquerda na cintura (akimbo) -->
+        <path d="M54 114 Q24 118 22 140 Q36 148 52 134 Q44 124 54 114 Z"
+              fill="${BODY}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+        <!-- nadadeira direita firme, segurando a metralhadora -->
+        <path d="M104 112 Q134 100 148 108 Q152 120 140 126 Q116 128 104 124 Z"
+              fill="${BODY}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+        <!-- peito estufado -->
+        <ellipse cx="80" cy="138" rx="43" ry="30"
+                 fill="${BODY}" stroke="${INK}" stroke-width="5"/>
+        <ellipse cx="80" cy="145" rx="25" ry="21" fill="#ffffff"/>
+        <!-- corrente de ouro de chefão -->
+        <path d="M54 124 Q80 144 106 124" fill="none" stroke="#ffd54f"
+              stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+        <circle cx="80" cy="141" r="8" fill="#ffd54f"
+                stroke="${INK}" stroke-width="3"/>
+        <text x="80" y="146" text-anchor="middle" font-size="11"
+              font-weight="bold" fill="${INK}"
+              font-family="Arial, sans-serif">P</text>
+        <!-- cabeça grandona -->
+        <ellipse cx="80" cy="62" rx="61" ry="57"
+                 fill="${BODY}" stroke="${INK}" stroke-width="5"/>
+        <ellipse cx="80" cy="75" rx="46" ry="43" fill="#ffffff"/>
+        <!-- cicatriz de guerra na bochecha -->
+        <path d="M116 86 l11 13 M121 90 l7 2" stroke="#ef9a9a"
+              stroke-width="3.5" stroke-linecap="round"/>
+        <!-- bandana vermelha com nó e pontas -->
+        <path d="M30 54 Q18 68 24 84 Q32 70 34 58 Z"
+              fill="#c62828" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M24 50 Q8 58 10 78 Q20 72 26 60 Z"
+              fill="#b71c1c" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M24 40 Q80 12 136 40 L134 54 Q80 28 26 54 Z"
+              fill="#c62828" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="52" cy="34" r="2.6" fill="#ffcdd2" opacity=".8"/>
+        <circle cx="80" cy="28" r="2.6" fill="#ffcdd2" opacity=".8"/>
+        <circle cx="108" cy="34" r="2.6" fill="#ffcdd2" opacity=".8"/>
+        <circle cx="28" cy="46" r="7" fill="#b71c1c"
+                stroke="${INK}" stroke-width="3.5"/>
+        <!-- tufo espetado por cima da bandana -->
+        <path d="M74 16 Q70 2 58 -1 M84 14 Q88 0 100 -2"
+              fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <!-- sobrancelhas bem franzidas -->
+        <path d="M38 52 L72 66 M122 52 L88 66" stroke="${INK}"
+              stroke-width="9" stroke-linecap="round"/>
+        <!-- olhos semicerrados, pupilas vermelhas brilhando -->
+        <ellipse cx="57" cy="76" rx="13" ry="11" fill="#fff"
+                 stroke="${INK}" stroke-width="4"/>
+        <ellipse cx="103" cy="76" rx="13" ry="11" fill="#fff"
+                 stroke="${INK}" stroke-width="4"/>
+        <path d="M44 70 L70 76 M116 70 L90 76" stroke="${INK}"
+              stroke-width="6" stroke-linecap="round"/>
+        <circle cx="60" cy="79" r="8" fill="#ff5252" opacity=".35"/>
+        <circle cx="102" cy="79" r="8" fill="#ff5252" opacity=".35"/>
+        <circle cx="60" cy="79" r="4.6" fill="#ff1744"/>
+        <circle cx="102" cy="79" r="4.6" fill="#ff1744"/>
+        <!-- veia de raiva na têmpora -->
+        <path d="M126 60 l9 -9 M135 60 l-9 -9" stroke="#ef5350"
+              stroke-width="4.5" stroke-linecap="round"/>
+        <!-- bico cerrado, dentes à mostra, um de ouro -->
+        <path d="M52 94 Q80 84 108 94 Q104 116 80 118 Q56 116 52 94 Z"
+              fill="${BEAK}" stroke="${BEAK_DARK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M58 97 Q80 90 102 97 L100 108 Q80 114 60 108 Z"
+              fill="#ffffff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M80 92.5 L92 94.5 L91.5 109.5 Q86 111 80 111 Z" fill="#ffd54f"/>
+        <path d="M68 94.5 L68 109 M80 92.5 L80 111 M92 94.5 L92 109.5"
+              stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
 
 /* =====================================================
    ELEMENTOS DA PÁGINA
@@ -2322,7 +2397,9 @@ const PHRASES = {
     metralhadoraEntrada: [
         "PARA DE CLICAR, SEU DOENTE! Eu explodi, derreti, e você CONTINUA clicando?!",
         "Achou que eu tinha sumido? EU VOLTEI. E voltei ARMADO.",
-        "Cinco cliques no meu cadáver derretido. CINCO. Agora aguenta."
+        "Cinco cliques no meu cadáver derretido. CINCO. Agora aguenta.",
+        "A tela des-derreteu porque EU mandei. Chefão não fica derretido: chefão cobra. Pede desculpas, MOGADO.",
+        "O chefão voltou. Bandana, corrente e metralhadora. Agora escreve \"caguei\" e se humilha."
     ],
     metralhadora: [
         "Escreve \"caguei\" e pede desculpas. AGORA. Tô esperando, noob.",
@@ -2622,6 +2699,9 @@ const PERIOD_PHRASES = {
 ===================================================== */
 
 function computeMood(ctx = getContext()) {
+    if (state.gunman) {
+        return { id: "armado", label: "🔫 Humor: ARMADO (chefão)", expression: null, status: "ARMADO 🔫", dot: "#ff1744" };
+    }
     if (state.melted) {
         return { id: "derretido", label: "💀 Humor: derretido", expression: null, status: "Derretido 💀", dot: "#e74c3c" };
     }
@@ -4098,7 +4178,9 @@ function spawnDrips() {
 function startMeltFilter() {
     const startedAt = performance.now();
     const step = (now) => {
-        if (!state.melted) return;
+        // Derretimento só enquanto derretido e desarmado:
+        // na cena da metralhadora a tela fica limpa.
+        if (!state.melted || state.gunman) return;
         const elapsed = now - startedAt;
         const ramp = Math.min(1, elapsed / 2600);
         const scale = ramp * (58 + Math.sin(now / 280) * 20);
@@ -4211,19 +4293,30 @@ function restoreFromMelt() {
 
 /* =====================================================
    CLICOU NO DERRETIMENTO? METRALHADORA NO ESCURO
-   5+ cliques com a tela derretida e ele volta armado,
+   5+ cliques com a tela derretida e o derretimento PARA:
+   escurece, spotlight limpo e ele surge BRAVÃO, armado,
    obrigando o usuário a pedir desculpas com "caguei".
 ===================================================== */
 
 function enterGunmanMode() {
     state.gunman = true;
     state.gunmanShots = 0;
+
+    // O derretimento cessa na hora: a tela des-derrete
+    // (transição do CSS) e sobra só o escuro com spotlight.
+    if (state.meltFrame) cancelAnimationFrame(state.meltFrame);
+    state.meltFrame = null;
+    meltDisplacement.setAttribute("scale", "0");
+    document.body.classList.remove("is-melted");
+    dripsElement.innerHTML = "";
+
     document.body.classList.add("is-gunman");
-    gunmanBodyElement.innerHTML = SVG_EXPRESSIONS.grumpy;
+    gunmanBodyElement.innerHTML = GUNMAN_SVG;
     darknessElement.classList.add("is-visible");
     gunmanElement.classList.add("is-visible");
     meltHintText.innerHTML =
         "🔫 Ele tá ARMADO. Escreve <strong>\"caguei\"</strong> e pede desculpas. AGORA.";
+    updateMood();
     say(randomItem(PHRASES.metralhadoraEntrada), 0, { replace: true });
     setTimeout(() => fireWarningShots(true), 900);
 }
