@@ -4615,7 +4615,9 @@ function getChatResponse(message, ctx = getContext()) {
 }
 
 function isAuraKeyPhrase(message) {
-    return /penguh\s+e\s+aura\s*\+/.test(normalizeText(message));
+    // "Penguh é aura+", "Penguh aura" e "Penguh aura +":
+    // caixa, acento e espaços variam; o "é" e o "+" são opcionais.
+    return /\bpenguh\s+(?:e\s+)?aura\b\s*\+?/.test(normalizeText(message));
 }
 
 function activateBestFriend() {
