@@ -79,6 +79,7 @@
     }
 
     #penguh-app .penguh-container {
+      position: relative;
       width: min(100%, 800px);
       margin: 0 auto;
     }
@@ -983,6 +984,174 @@
       80% { transform: translate(-3px, -1px); }
     }
 
+    /* ================= TELA DESPEDAÇADA + TELA AZUL =================
+       Perdeu a paciência na metralhadora? Ele atira na tela:
+       racha, despedaça, explode cogumelo e sobra a tela azul
+       da morte. Só fechar e entrar de novo resolve. */
+
+    #penguh-app .penguh-shatter {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease, visibility .3s;
+    }
+
+    #penguh-app .penguh-shatter.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #penguh-app .penguh-shatter svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #penguh-app .penguh-bullet-hole {
+      position: absolute;
+      z-index: 21;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: radial-gradient(
+        circle,
+        #000 0 20%,
+        rgba(255, 255, 255, .92) 21% 29%,
+        rgba(0, 0, 0, .55) 30% 42%,
+        transparent 43%
+      );
+    }
+
+    #penguh-app .penguh-shard {
+      position: absolute;
+      z-index: 22;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 28px solid rgba(179, 229, 252, .88);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+    }
+
+    #penguh-app .penguh-mushroom {
+      position: absolute;
+      z-index: 23;
+      left: 50%;
+      bottom: 30px;
+      font-size: 118px;
+      line-height: 1;
+      white-space: nowrap;
+      transform: translateX(-50%) scale(.2);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      filter: drop-shadow(0 0 36px rgba(243, 156, 18, .95));
+    }
+
+    #penguh-app .penguh-mushroom.is-visible {
+      visibility: visible;
+      animation: penguh-mushroom-rise 2.7s ease-out forwards;
+    }
+
+    @keyframes penguh-mushroom-rise {
+      0% { opacity: 0; transform: translateX(-50%) translateY(56px) scale(.25); }
+      22% { opacity: 1; }
+      100% { opacity: .97; transform: translateX(-50%) translateY(-76px) scale(2.1); }
+    }
+
+    #penguh-app .penguh-shockwave {
+      position: absolute;
+      z-index: 22;
+      left: 50%;
+      bottom: 96px;
+      width: 64px;
+      height: 64px;
+      border: 8px solid rgba(255, 213, 79, .92);
+      border-radius: 50%;
+      transform: translate(-50%, 50%) scale(.3);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #penguh-app .penguh-shockwave.is-visible {
+      animation: penguh-shockwave 1.5s ease-out forwards;
+    }
+
+    @keyframes penguh-shockwave {
+      0% { opacity: .95; transform: translate(-50%, 50%) scale(.3); }
+      100% { opacity: 0; transform: translate(-50%, 50%) scale(11); }
+    }
+
+    #penguh-app .penguh-bsod {
+      position: absolute;
+      z-index: 60;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 28px;
+      border-radius: inherit;
+      background: linear-gradient(160deg, #0a5cff, #0047c7 55%, #003a9e);
+      color: #fff;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .45s ease, visibility .45s;
+    }
+
+    #penguh-app .penguh-bsod.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #penguh-app .penguh-bsod-inner {
+      max-width: 560px;
+    }
+
+    #penguh-app .penguh-bsod-face {
+      margin: 0 0 20px;
+      font-size: clamp(72px, 16vw, 126px);
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    #penguh-app .penguh-bsod h2 {
+      margin: 0 0 14px;
+      font-size: clamp(21px, 4.6vw, 30px);
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    #penguh-app .penguh-bsod p {
+      margin: 0 0 12px;
+      font-size: clamp(14px, 3.4vw, 18px);
+      line-height: 1.55;
+    }
+
+    #penguh-app .penguh-bsod-code {
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .22);
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    #penguh-app.is-bsod .penguh-melt-hint {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #penguh-app .penguh-mushroom.is-visible,
+      #penguh-app .penguh-shockwave.is-visible {
+        animation-duration: .01s;
+      }
+    }
+
     /* ================= BANHEIRO (CENSURADO) ================= */
 
     #penguh-app .penguh-censored {
@@ -1641,6 +1810,11 @@
         <div class="penguh-muzzle" id="penguhMuzzle" aria-hidden="true">💥</div>
       </div>
 
+      <!-- Perdeu a paciência: tiros na tela, cogumelo atômico -->
+      <div class="penguh-shatter" id="penguhShatter" aria-hidden="true"></div>
+      <div class="penguh-shockwave" id="penguhShockwave" aria-hidden="true"></div>
+      <div class="penguh-mushroom" id="penguhMushroom" aria-hidden="true">🍄☁️</div>
+
       <!-- Pausa pro banheiro: privacidade censurada -->
       <div class="penguh-pee-stream" id="penguhPeeStream" aria-hidden="true"></div>
       <div class="penguh-pee-puddle" id="penguhPeePuddle" aria-hidden="true"></div>
@@ -1692,6 +1866,19 @@
         sem você pedir. Clicar demais tem consequências. 🐧💥
       </p>
     </footer>
+
+    <!-- Tela azul da morte: só fechar e entrar de novo resolve.
+         Nem "caguei" salva. Ele avisou. -->
+    <div class="penguh-bsod" id="penguhBsod" role="alert" aria-hidden="true">
+      <div class="penguh-bsod-inner">
+        <p class="penguh-bsod-face">:(</p>
+        <h2>Seu dispositivo encontrou um problema e precisa fechar.</h2>
+        <p>Estamos coletando informações sobre o erro... <span id="penguhBsodPercent">0</span>% concluído. (Mentira: é 100% culpa sua.)</p>
+        <p>Se você chamar uma pessoa de suporte, informe este código:</p>
+        <p class="penguh-bsod-code">Código de parada: PENGUH_SEM_PACIENCIA</p>
+        <p>Feche esta página e entre novamente para reiniciar. Escrever "caguei" não resolve. Ele avisou, MOGADO.</p>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -2032,6 +2219,11 @@
     const gunmanElement = root.querySelector("#penguhGunman");
     const gunmanBodyElement = root.querySelector("#penguhGunmanBody");
     const meltHintText = root.querySelector("#penguhMeltHintText");
+    const shatterElement = root.querySelector("#penguhShatter");
+    const shockwaveElement = root.querySelector("#penguhShockwave");
+    const mushroomElement = root.querySelector("#penguhMushroom");
+    const bsodElement = root.querySelector("#penguhBsod");
+    const bsodPercentElement = root.querySelector("#penguhBsodPercent");
     const censoredElement = root.querySelector("#penguhCensored");
     const peeStreamElement = root.querySelector("#penguhPeeStream");
     const peePuddleElement = root.querySelector("#penguhPeePuddle");
@@ -2042,6 +2234,7 @@
     const riskoBubbleText = root.querySelector("#penguhRiskoBubbleText");
     const chatForm = root.querySelector("#penguhChatForm");
     const chatInput = root.querySelector("#penguhChatInput");
+    const chatButton = chatForm.querySelector('button[type="submit"]');
 
     /* =====================================================
        MEMÓRIA DO USUÁRIO (localStorage, com try/catch)
@@ -2063,7 +2256,14 @@
             betaCount: 0,
             riskoScares: 0,
             riskoSwaps: 0,
-            riskoMode: false
+            riskoMode: false,
+            // Refeição completa só uma vez por dia+janela
+            // (chave "AAAA-MM-DD:almoco|jantar" -> timestamp).
+            mealsDone: {},
+            dessertsDone: {},
+            // Quantas vezes ele atirou na tela (tela azul da morte).
+            bsodCount: 0,
+            lastBsodAt: null
         };
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -2129,6 +2329,10 @@
         meltClicks: 0,
         gunman: false,
         gunmanShots: 0,
+        gunmanPatience: 5,
+        // Tela azul da morte: sem saída por chat, só recarregando.
+        bsod: false,
+        bsodTimers: [],
         // Banheiro censurado
         inBathroom: false,
         // Refeição na mesa (almoço/jantar)
@@ -2426,6 +2630,19 @@
             "Você tá testando um pinguim armado no escuro. Coragem ou burrice?",
             "Último aviso, véi. Desculpas ou chumbo. Escolhe rápido."
         ],
+        metralhadoraPersuasao: [
+            "Um. Você clicou de novo. Minha paciência tem 5 cliques e você já gastou um, MOGADO.",
+            "Dois. Tá achando que é brincadeira? Escreve \"caguei\" ou eu começo a mirar na TELA.",
+            "Três. Última chance de pedir desculpas igual gente. \"Caguei\". Vai, digita.",
+            "Quatro. Eu tô contando, véi. No próximo eu perco a paciência DE VERDADE.",
+            "Cinco. ACABOU. Você pediu. Segura essa, MOGADO!"
+        ],
+        telaAzulMemoria: [
+            "Você me fez ATIRAR NA TELA, MOGADO. A tela azul lembra. EU LEMBRO.",
+            "Da última vez eu explodi a tela inteira por sua culpa. Não testa de novo.",
+            "Tela azul da morte, lembra? Foi você que pediu. Eu só apertei o gatilho.",
+            "Meu dedo ainda coça quando lembro daquela tela azul. Culpa sua, pra variar."
+        ],
         renasceuMetralhadora: [
             "Desculpas aceitas. Da próxima vez eu não aviso, entendeu? Guarda a metralhadora mental aí.",
             "Voltei. E a metralhadora fica guardada... por enquanto. Não abusa.",
@@ -2511,6 +2728,24 @@
             "Tô comendo, véi! Espera eu terminar de mastigar!",
             "Clique durante o almoço é falta de educação. Minha mãe falou.",
             "Mmf! Tô de boca cheia, não enche!"
+        ],
+        sobremesa: [
+            "Sobremesa! {sobremesa} pra fechar a refeição com dignidade. Ou sem, tanto faz.",
+            "Hora do {sobremesa}. Minha mãe liberou porque eu comi tudo. Comi mesmo? Comi.",
+            "{sobremesa} na mesa. Isso aqui é o verdadeiro loot da refeição.",
+            "Sobremesa de adolescente: {sobremesa} e zero arrependimento. Mentira, um pouquinho."
+        ],
+        sobremesaFim: [
+            "Acabou a sobremesa. Agora sim, barriga cheia e alma lavada.",
+            "Sobremesa encerrada. Se tiver mais, eu aceito. Se não tiver, eu reclamo.",
+            "Pronto. Doce comido, dignidade opcional. Bora jogar."
+        ],
+        posRefeicao: [
+            "Já comi, véi. Barriga cheia, olho pesado. Não vou comer de novo não.",
+            "Pós-refeição oficial: sonolência, barriga cheia e louça me encarando.",
+            "Comi igual gente grande. Agora é digestão e videogame, nessa ordem. Ou o contrário.",
+            "A louça tá ali me julgando. Amanhã eu lavo. Talvez. Provavelmente não.",
+            "Barriga de quem almoçou/jantou direito. Não pede repeteco que acabou."
         ],
         lancheMadrugada: [
             "Lanchinho da madrugada entre partidas. Combustível de lenda.",
@@ -2697,7 +2932,9 @@
         if (minutesNow >= 12 * 60 && minutesNow < 13 * 60 + 30) meal = "almoco";
         else if (minutesNow >= 18 * 60 && minutesNow < 19 * 60 + 30) meal = "jantar";
 
-        return { hour, minute, day, period, dayMood, meal };
+        const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+        return { hour, minute, day, period, dayMood, meal, dateKey };
     }
 
     const PERIOD_PHRASES = {
@@ -2716,6 +2953,9 @@
     ===================================================== */
 
     function computeMood(ctx = getContext()) {
+        if (state.bsod) {
+            return { id: "bsod", label: "💀 Tela azul da morte", expression: null, status: "BSOD 💀", dot: "#0a5cff" };
+        }
         if (state.gunman) {
             return { id: "armado", label: "🔫 Humor: ARMADO (chefão)", expression: null, status: "ARMADO 🔫", dot: "#ff1744" };
         }
@@ -2917,6 +3157,8 @@
        { replace: true } e falam na hora. */
     function say(message, duration = 0, { replace = false } = {}) {
         if (!message) return 0;
+        // Tela azul: silêncio absoluto. Só recarregando.
+        if (state.bsod) return 0;
         // Derretido ele não fala... a não ser armado no escuro.
         if (state.melted && !state.gunman) return 0;
         const shown = Math.max(duration, readingTimeMs(message));
@@ -3074,6 +3316,10 @@
     function contextPhrase(ctx) {
         if (state.bestFriend && Math.random() < 0.38) {
             return randomItem(PHRASES.melhorAmigo).replace("{nameTag}", nameTag());
+        }
+        // Ele joga a tela azul na cara de vez em quando. Pra sempre.
+        if (!state.bestFriend && state.memory.bsodCount > 0 && Math.random() < 0.10) {
+            return randomItem(PHRASES.telaAzulMemoria);
         }
         const roll = Math.random();
         if (roll < 0.12) return randomItem(PHRASES.fome);
@@ -3480,10 +3726,28 @@
         {
             id: "meal",
             // Peso alto nas janelas de refeição: é bem provável
-            // entrar na página e pegar ele na mesa.
-            weight: (ctx) => ctx.meal ? 340 : 0,
+            // entrar na página e pegar ele na mesa. Mas refeição
+            // completa é UMA vez por dia+janela: terminou, acabou.
+            weight: (ctx) => ctx.meal && !mealAlreadyDone(ctx) ? 340 : 0,
             run(ctx) {
                 return runMeal(ctx);
+            }
+        },
+        {
+            id: "dessert",
+            // Depois da refeição, no máximo a sobremesa (uma vez).
+            weight: (ctx) => ctx.meal && mealAlreadyDone(ctx) &&
+                !dessertAlreadyDone(ctx) ? 80 : 0,
+            run(ctx) {
+                return runDessert(ctx);
+            }
+        },
+        {
+            id: "postMeal",
+            // Pós-refeição: barriga cheia, sonolência e a louça.
+            weight: (ctx) => ctx.meal && mealAlreadyDone(ctx) ? 16 : 0,
+            run(ctx) {
+                return runPostMeal(ctx);
             }
         },
         {
@@ -3841,9 +4105,103 @@
     /* =====================================================
        REFEIÇÃO NA MESA (almoço 12h-13h30, jantar 18h-19h30)
        Sem celular: regra da mãe. Ele reclama e espia escondido.
+       Refeição completa é UMA vez por dia+janela (persistido):
+       terminou, não come de novo — no máximo a sobremesa.
     ===================================================== */
 
+    function mealMemoryKey(ctx) {
+        if (!ctx || !ctx.meal) return null;
+        const dateKey = ctx.dateKey || getContext().dateKey;
+        return `${dateKey}:${ctx.meal}`;
+    }
+
+    function mealAlreadyDone(ctx) {
+        const key = mealMemoryKey(ctx);
+        return !!(key && state.memory.mealsDone && state.memory.mealsDone[key]);
+    }
+
+    function dessertAlreadyDone(ctx) {
+        const key = mealMemoryKey(ctx);
+        return !!(key && state.memory.dessertsDone && state.memory.dessertsDone[key]);
+    }
+
+    function pruneMealMemory() {
+        // Não deixa o localStorage virar um diário alimentar eterno.
+        const cutoff = Date.now() - 21 * 86400000;
+        for (const map of [state.memory.mealsDone, state.memory.dessertsDone]) {
+            if (!map) continue;
+            for (const key of Object.keys(map)) {
+                if (!map[key] || map[key] < cutoff) delete map[key];
+            }
+        }
+    }
+
+    function markMealDone(ctx) {
+        const key = mealMemoryKey(ctx);
+        if (!key) return;
+        state.memory.mealsDone = state.memory.mealsDone || {};
+        state.memory.mealsDone[key] = Date.now();
+        pruneMealMemory();
+        saveMemory();
+    }
+
+    function markDessertDone(ctx) {
+        const key = mealMemoryKey(ctx);
+        if (!key) return;
+        state.memory.dessertsDone = state.memory.dessertsDone || {};
+        state.memory.dessertsDone[key] = Date.now();
+        pruneMealMemory();
+        saveMemory();
+    }
+
+    /* Sobremesa pós-refeição: curta, fofa e gulosa. Uma vez
+       por janela, depois que a refeição completa já rolou. */
+    function runDessert(ctx) {
+        if (!ctx.meal || dessertAlreadyDone(ctx)) return 3000;
+        markDessertDone(ctx);
+        const dessert = randomItem([
+            { emoji: "🍮", nome: "pudim" },
+            { emoji: "🍦", nome: "sorvete" },
+            { emoji: "🍫", nome: "brigadeiro" },
+            { emoji: "🍰", nome: "bolo" },
+            { emoji: "🍩", nome: "donut" },
+            { emoji: "🥤", nome: "milkshake" }
+        ]);
+        character.classList.add("is-chewing");
+        flashExpression("euphoric", 3400);
+        spawnProp(dessert.emoji, { offsetX: 92, bottom: 74, duration: 15000, size: 48 });
+        say(randomItem(PHRASES.sobremesa).replace("{sobremesa}", dessert.nome));
+
+        later(() => {
+            character.classList.remove("is-chewing");
+            if (state.melted) return;
+            flashExpression("happy", 2600);
+            say(randomItem(PHRASES.sobremesaFim));
+        }, 15000);
+
+        return 17000;
+    }
+
+    /* Pós-refeição: barriga cheia, sonolência e a louça julgando. */
+    function runPostMeal(ctx) {
+        character.classList.add("is-patting");
+        setTimeout(() => character.classList.remove("is-patting"), 3400);
+        flashExpression(Math.random() < 0.5 ? "sleepy" : "bored", 3200);
+        spawnProp(randomItem(["🍽️", "💤", "🫧"]),
+            { mode: "float", offsetX: rand(-70, 70), size: 30 });
+        say(randomItem(PHRASES.posRefeicao));
+        return 6000;
+    }
+
     function runMeal(ctx) {
+        if (!ctx.meal) return 3000;
+        if (mealAlreadyDone(ctx)) {
+            // Já comeu nessa janela hoje: nada de refeição de novo.
+            return dessertAlreadyDone(ctx) ? runPostMeal(ctx) : runDessert(ctx);
+        }
+        // Marca já no começo: fechar e voltar na mesma janela
+        // não faz ele comer de novo.
+        markMealDone(ctx);
         clearRoutine();
         hideBed();
         state.bedState = "none";
@@ -4221,6 +4579,7 @@
         state.meltClicks = 0;
         state.gunman = false;
         state.gunmanShots = 0;
+        state.gunmanPatience = GUNMAN_PATIENCE;
         clearTimeout(state.behaviorTimeout);
         clearTimeout(state.expressionTimeout);
         clearRoutine();
@@ -4265,11 +4624,13 @@
     }
 
     function restoreFromMelt() {
-        if (!state.melted) return;
+        // Tela azul não tem restauração: só fechar e entrar de novo.
+        if (!state.melted || state.bsod) return;
         const wasGunman = state.gunman;
         state.melted = false;
         state.gunman = false;
         state.gunmanShots = 0;
+        state.gunmanPatience = GUNMAN_PATIENCE;
         state.meltClicks = 0;
         state.annoyance = 35;
         state.clicks = 0;
@@ -4315,9 +4676,12 @@
        obrigando o usuário a pedir desculpas com "caguei".
     ===================================================== */
 
+    const GUNMAN_PATIENCE = 5; // recusas até ele atirar na tela
+
     function enterGunmanMode() {
         state.gunman = true;
         state.gunmanShots = 0;
+        state.gunmanPatience = GUNMAN_PATIENCE;
 
         // O derretimento cessa na hora: a tela des-derrete
         // (transição do CSS) e sobra só o escuro com spotlight.
@@ -4338,7 +4702,7 @@
         setTimeout(() => fireWarningShots(true), 900);
     }
 
-    function fireWarningShots(first = false) {
+    function fireWarningShots(first = false, line = null) {
         if (!state.gunman) return;
         state.gunmanShots += 1;
 
@@ -4376,11 +4740,169 @@
             }, i * 90);
         }
 
-        if (!first) {
-            const lines = PHRASES.metralhadora;
-            const line = lines[Math.min(state.gunmanShots - 2, lines.length - 1)];
+        if (line) {
             say(line, 0, { replace: true });
+        } else if (!first) {
+            const lines = PHRASES.metralhadora;
+            say(lines[Math.min(state.gunmanShots - 2, lines.length - 1)],
+                0, { replace: true });
         }
+    }
+
+    /* Recusou o pedido de desculpas (clicando ou digitando outra
+       coisa): ele tenta persuadir mais algumas vezes, com
+       contagem regressiva teatral. Acabou a paciência? Ele mete
+       bala na TELA: despedaça, explode cogumelo e sobra a tela
+       azul da morte até fechar e entrar novamente. */
+    function registerGunmanRefusal() {
+        if (!state.gunman || state.bsod) return;
+        state.gunmanPatience = Math.max(0, state.gunmanPatience - 1);
+        const stageIndex = Math.min(
+            GUNMAN_PATIENCE - state.gunmanPatience,
+            PHRASES.metralhadoraPersuasao.length) - 1;
+        fireWarningShots(false, PHRASES.metralhadoraPersuasao[stageIndex]);
+        meltHintText.innerHTML = state.gunmanPatience > 0
+            ? `🔫 Paciência dele: <strong>${state.gunmanPatience}/${GUNMAN_PATIENCE}</strong>. Escreve <strong>"caguei"</strong> e pede desculpas. AGORA.`
+            : "💀 Tarde demais. Ele perdeu a paciência.";
+        if (state.gunmanPatience <= 0) {
+            // Um instante pra última ameaça ecoar... e fogo na tela.
+            state.bsodTimers.push(setTimeout(shootTheScreen, 3200));
+            // Trava novas recusas durante a sequência.
+            state.gunmanPatience = 0;
+            state.bsod = true;
+            recordBsod();
+        }
+    }
+
+    function recordBsod() {
+        state.memory.bsodCount = (state.memory.bsodCount || 0) + 1;
+        state.memory.lastBsodAt = Date.now();
+        saveMemory();
+    }
+
+    function spawnBulletHoles(count) {
+        for (let i = 0; i < count; i++) {
+            state.bsodTimers.push(setTimeout(() => {
+                const hole = document.createElement("span");
+                hole.className = "penguh-bullet-hole";
+                hole.style.left = `${rand(6, 94)}%`;
+                hole.style.top = `${rand(8, 88)}%`;
+                shatterElement.appendChild(hole);
+            }, i * 130));
+        }
+    }
+
+    function drawScreenCracks() {
+        // Rachaduras jagged saindo de alguns pontos de impacto.
+        let paths = "";
+        const impacts = [[400, 240], [180, 130], [630, 150], [260, 380], [560, 370]];
+        for (const [cx, cy] of impacts) {
+            for (let i = 0; i < 7; i++) {
+                const angle = (Math.PI * 2 * i) / 7 + rand(-0.3, 0.3);
+                let x = cx;
+                let y = cy;
+                let d = `M${cx} ${cy}`;
+                const segments = 4;
+                for (let seg = 0; seg < segments; seg++) {
+                    const step = rand(45, 105);
+                    x += Math.cos(angle + rand(-0.45, 0.45)) * step;
+                    y += Math.sin(angle + rand(-0.45, 0.45)) * step;
+                    d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
+                }
+                paths += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.4"/>`;
+                paths += `<path d="${d}" fill="none" stroke="rgba(10,20,30,.55)" stroke-width="5" opacity=".35"/>`;
+            }
+            paths += `<circle cx="${cx}" cy="${cy}" r="7" fill="#000"/>`;
+        }
+        shatterElement.innerHTML =
+            `<svg viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`;
+    }
+
+    function spawnScreenShards() {
+        for (let i = 0; i < 26; i++) {
+            const shard = document.createElement("span");
+            shard.className = "penguh-shard";
+            shard.style.left = `${rand(2, 96)}%`;
+            shard.style.top = `${rand(0, 55)}%`;
+            stage.appendChild(shard);
+            if (typeof shard.animate === "function") {
+                const anim = shard.animate([
+                    { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+                    { transform: `translateY(${rand(240, 420)}px) rotate(${rand(-540, 540)}deg)`, opacity: 0 }
+                ], { duration: rand(900, 1600), easing: "cubic-bezier(.3,.7,.6,1)" });
+                if (anim && anim.finished && typeof anim.finished.then === "function") {
+                    anim.finished.then(() => shard.remove()).catch(() => shard.remove());
+                } else {
+                    setTimeout(() => shard.remove(), 1700);
+                }
+            } else {
+                setTimeout(() => shard.remove(), 1700);
+            }
+        }
+    }
+
+    function showBlueScreenOfDeath() {
+        root.classList.add("is-bsod");
+        bsodElement.classList.add("is-visible");
+        bsodElement.setAttribute("aria-hidden", "false");
+        // Tela morta: sem chat, sem cliques úteis. Só recarregando.
+        chatInput.disabled = true;
+        if (chatButton) chatButton.disabled = true;
+        hideBubble();
+        updateMood();
+        // Percentual clássico subindo... até travar no 100%.
+        let percent = 0;
+        const counter = setInterval(() => {
+            percent = Math.min(100, percent + Math.ceil(rand(2, 9)));
+            bsodPercentElement.textContent = String(percent);
+            if (percent >= 100) clearInterval(counter);
+        }, 650);
+        state.bsodTimers.push(counter);
+    }
+
+    function shootTheScreen() {
+        // state.bsod já foi ligado na última recusa (trava tudo);
+        // aqui é só a sequência visual do fim do mundo.
+        clearTimeout(state.behaviorTimeout);
+        hideBubble();
+
+        // Rajada direto na tela: furos de bala um atrás do outro.
+        gunmanElement.classList.add("is-recoiling");
+        stage.classList.remove("is-shaking");
+        void stage.offsetWidth;
+        stage.classList.add("is-shaking");
+        shatterElement.classList.add("is-visible");
+        spawnBulletHoles(9);
+
+        // A tela racha e despedaça.
+        state.bsodTimers.push(setTimeout(() => {
+            drawScreenCracks();
+            spawnScreenShards();
+            stage.classList.remove("is-shaking");
+            void stage.offsetWidth;
+            stage.classList.add("is-shaking");
+        }, 1250));
+
+        // Explosão atômica: flash, onda de choque e cogumelo.
+        state.bsodTimers.push(setTimeout(() => {
+            gunmanElement.classList.remove("is-recoiling");
+            if (typeof flashElement.animate === "function") {
+                flashElement.animate(
+                    [{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }],
+                    { duration: 1500, easing: "ease-out" }
+                );
+            }
+            shockwaveElement.classList.add("is-visible");
+            mushroomElement.classList.add("is-visible");
+            spawnExplosionParticles();
+        }, 2150));
+
+        // E sobra a tela azul da morte. Até fechar e entrar de novo.
+        state.bsodTimers.push(setTimeout(() => {
+            darknessElement.classList.remove("is-visible");
+            gunmanElement.classList.remove("is-visible", "is-recoiling");
+            showBlueScreenOfDeath();
+        }, 4600));
     }
 
     function registerMeltClick() {
@@ -4405,7 +4927,7 @@
             if (state.meltClicks >= 5) enterGunmanMode();
             return;
         }
-        fireWarningShots();
+        registerGunmanRefusal();
     }
 
     function handleCharacterInteraction() {
@@ -4984,6 +5506,11 @@
     function handleChatMessage(rawMessage) {
         const message = (rawMessage || "").trim();
 
+        if (state.bsod) {
+            // Tela azul da morte: nem "caguei" resolve. Só recarregando.
+            return false;
+        }
+
         if (state.melted) {
             if (normalizeText(message).replace(/[^a-z]/g, "") === "caguei") {
                 restoreFromMelt();
@@ -4991,7 +5518,8 @@
             }
             if (state.gunman && message) {
                 // Armado, ele não aceita outra resposta que não desculpas.
-                fireWarningShots();
+                // Digitar outra coisa é recusa e gasta a paciência dele.
+                registerGunmanRefusal();
                 return false;
             }
             // Derretido: só "caguei" resolve. O resto é silêncio e gosma.
@@ -6120,6 +6648,7 @@
     });
 
     document.addEventListener("visibilitychange", () => {
+        if (state.bsod) return; // tela azul não acorda. Só recarregando.
         if (document.hidden) {
             statusText.textContent = "Em pausa";
             return;
@@ -6172,6 +6701,9 @@
             if (state.memory.riskoSwaps > 0) {
                 line += " E já te perdoei por me trocar pelo Senhor Risko. Quase. Traidor. 💖";
             }
+            if (state.memory.bsodCount > 0) {
+                line += " E já te perdoei por me fazer atirar na tela. Quase. A tela azul não perdoa.";
+            }
             return line;
         }
 
@@ -6187,6 +6719,9 @@
             line += ` E você já me trocou pelo Senhor Risko. Eu lembro. EU SEMPRE LEMBRO.`;
         } else if (state.memory.riskoScares >= 2) {
             line += ` E o Senhor Risko já me assustou ${state.memory.riskoScares} vezes. Não chama ele de novo.`;
+        }
+        if (state.memory.bsodCount > 0) {
+            line += ` E você me fez ATIRAR NA TELA ${state.memory.bsodCount} vez(es), MOGADO. A tela azul lembra. EU LEMBRO.`;
         }
         return line;
     }
@@ -6331,10 +6866,12 @@
         } else if (shouldSleep(ctx)) {
             goToSleep(ctx, { silent: true });
             scheduleNextBehavior(rand(14000, 20000));
-        } else if (ctx.meal && Math.random() < 0.82) {
+        } else if (ctx.meal && Math.random() < (mealAlreadyDone(ctx) ? 0.6 : 0.82) &&
+            (!mealAlreadyDone(ctx) || !dessertAlreadyDone(ctx))) {
             // Entrou na hora da refeição? Provavelmente ele já está na mesa.
+            // Se já comeu nessa janela hoje, no máximo a sobremesa.
             applyMoodExpression(ctx);
-            const mealMs = runMeal(ctx);
+            const mealMs = mealAlreadyDone(ctx) ? runDessert(ctx) : runMeal(ctx);
             scheduleNextBehavior(mealMs + rand(7000, 10000));
             if (state.pendingWelcome) {
                 setTimeout(() => {
