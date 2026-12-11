@@ -19,7 +19,11 @@ const APP_SHELL = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(APP_SHELL))
+            // Um arquivo faltando (ex.: ícone ainda não enviado)
+            // não pode impedir o service worker de instalar.
+            .then((cache) => Promise.allSettled(
+                APP_SHELL.map((path) => cache.add(path))
+            ))
             .then(() => self.skipWaiting())
     );
 });
