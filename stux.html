@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1526">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Penguh">
   <title>404 Inspiration Not Found — Penguh 🐧</title>
   <meta name="description" content="404 Inspiration Not Found: o Penguh, pinguim adolescente autônomo, mora aqui. Frase de autoajuda nova a cada 9 horas — a inspiração pode até faltar, mas ele não.">
 
@@ -4864,6 +4871,26 @@ if (document.readyState === "loading") {
 } else {
     initPenguh();
 }
+</script>
+
+<script>
+/* PWA: registra o service worker só onde ele pode existir
+   (https ou localhost). Em file:// ou embutido, não faz nada. */
+(() => {
+    try {
+        const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+        if ("serviceWorker" in navigator &&
+            (location.protocol === "https:" || local)) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("sw.js", { scope: "./" })
+                    .catch(() => { /* sem SW, a página segue normal */ });
+            });
+        }
+    } catch (error) {
+        // Nunca quebrar a página por causa do PWA.
+    }
+})();
 </script>
 </body>
 </html>
