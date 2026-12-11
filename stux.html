@@ -1771,6 +1771,8 @@ const state = {
     positionPx: null,
     bubbleTimeout: null,
     bubbleUntil: 0,
+    bubbleCurrentUntil: 0,
+    speechQueue: [],
     behaviorTimeout: null,
     expressionTimeout: null,
     meltFrame: null,
@@ -1795,7 +1797,12 @@ const state = {
     // Lembretes de saúde (água / movimento)
     pageOpenedAt: Date.now(),
     nextWaterAt: Date.now() + 60 * 60 * 1000,
-    nextMoveAt: Date.now() + 50 * 60 * 1000
+    nextMoveAt: Date.now() + 50 * 60 * 1000,
+    // Pergunta ativa do nome (se ainda não souber)
+    awaitingName: false,
+    awaitingNameUntil: 0,
+    nameAskCount: 0,
+    nextNameAskAt: Date.now() + 45000 + Math.random() * 30000
 };
 
 /* =====================================================
@@ -2507,28 +2514,68 @@ function setExpression(expression) {
     avatarContainer.innerHTML = SVG_EXPRESSIONS[expression] || SVG_EXPRESSIONS.idle;
 }
 
-/* Tempo de leitura confortável: falas e dicas ficam na tela
-   o suficiente para ler com calma (dicas ~9-14s). */
+/* Tempo de leitura de criança, acompanhando com o dedo:
+   base generosa + 600ms por palavra, mínimo de 12s.
+   Dicas longas ficam 25s ou mais. Melhor sobrar tempo
+   do que a fala sumir antes de terminar de ler. */
 function readingTimeMs(message) {
-    return Math.min(16000, 3200 + message.length * 74);
+    const words = String(message).trim().split(/\s+/).filter(Boolean).length;
+    return Math.min(45000, Math.max(12000, 6000 + words * 600));
 }
 
-function say(message, duration = 0) {
-    if (!message) return;
-    // Derretido ele não fala... a não ser armado no escuro.
-    if (state.melted && !state.gunman) return;
+function updateBubbleUntil() {
+    state.bubbleUntil = state.bubbleCurrentUntil +
+        state.speechQueue.reduce((sum, item) => sum + item.shown, 0);
+}
+
+function showSpeech(message, shown) {
     bubbleText.textContent = message;
     bubble.classList.add("is-visible");
-    const shown = Math.max(duration, readingTimeMs(message));
-    state.bubbleUntil = Date.now() + shown;
+    state.bubbleCurrentUntil = Date.now() + shown;
+    updateBubbleUntil();
     clearTimeout(state.bubbleTimeout);
-    state.bubbleTimeout = setTimeout(() => {
-        bubble.classList.remove("is-visible");
-    }, shown);
+    state.bubbleTimeout = setTimeout(advanceSpeechQueue, shown);
+}
+
+function advanceSpeechQueue() {
+    const next = state.speechQueue.shift();
+    if (next) {
+        showSpeech(next.message, next.shown);
+        return;
+    }
+    bubble.classList.remove("is-visible");
+    state.bubbleCurrentUntil = 0;
+    state.bubbleUntil = 0;
+}
+
+/* Uma fala nunca apaga outra que ainda está sendo lida:
+   ela espera numa fila curta (máx. 2; a mais antiga sai
+   se uma terceira chegar, para não acumular texto velho).
+   Interações diretas (chat/clique) e urgências usam
+   { replace: true } e falam na hora. */
+function say(message, duration = 0, { replace = false } = {}) {
+    if (!message) return 0;
+    // Derretido ele não fala... a não ser armado no escuro.
+    if (state.melted && !state.gunman) return 0;
+    const shown = Math.max(duration, readingTimeMs(message));
+    const now = Date.now();
+    if (!replace && bubble.classList.contains("is-visible") &&
+        now < state.bubbleCurrentUntil) {
+        if (state.speechQueue.length >= 2) state.speechQueue.shift();
+        state.speechQueue.push({ message, shown });
+        updateBubbleUntil();
+        return shown;
+    }
+    state.speechQueue.length = 0;
+    showSpeech(message, shown);
+    return shown;
 }
 
 function hideBubble() {
     clearTimeout(state.bubbleTimeout);
+    state.speechQueue.length = 0;
+    state.bubbleCurrentUntil = 0;
+    state.bubbleUntil = 0;
     bubble.classList.remove("is-visible");
 }
 
@@ -2860,7 +2907,7 @@ const BEHAVIORS = [
                 3200
             );
             if (Math.random() < 0.55) {
-                say(formatTip(randomGameTip()), 6200);
+                say(formatTip(randomGameTip()), 20000);
             } else {
                 say(randomItem(PHRASES.gamer), 4400);
             }
@@ -3014,7 +3061,7 @@ const BEHAVIORS = [
         run(ctx) {
             applyMoodExpression(ctx);
             if (Math.random() < 0.38) {
-                say(formatTip(randomGameTip()), 6200);
+                say(formatTip(randomGameTip()), 20000);
                 return rand(4200, 5600);
             }
             say(contextPhrase(ctx), 4600);
@@ -3116,7 +3163,7 @@ function bedtimeRoutine(ctx) {
         for (let i = 0; i < 3; i++) {
             later(() => spawnProp("✨", { mode: "float", offsetX: rand(-40, 130), size: 22 }), i * 550);
         }
-    }, 1900);
+    }, 13000);
 
     // Pulando na cama, animado.
     later(() => {
@@ -3131,7 +3178,7 @@ function bedtimeRoutine(ctx) {
         for (let i = 0; i < 5; i++) {
             later(() => spawnProp(randomItem(["⭐", "🎵", "💨"]), { mode: "float", offsetX: rand(-90, 90), size: 25 }), i * 620);
         }
-    }, 4400);
+    }, 26000);
 
     // Deita e dorme.
     later(() => {
@@ -3146,9 +3193,9 @@ function bedtimeRoutine(ctx) {
         say(randomItem(PHRASES.camaDormir));
         spawnProp("💤", { mode: "float", offsetX: 60, size: 27 });
         updateMood(ctx);
-    }, 8200);
+    }, 39000);
 
-    return 9000;
+    return 45000;
 }
 
 /* Acordou irritado: taca fogo na cama. */
@@ -3177,11 +3224,11 @@ function burnBed() {
                 "Da próxima vez, me deixa dormir. Simples assim."
             ]));
         }
-    }, 5600);
+    }, 14000);
     later(() => {
         hideBed();
         state.bedState = "none";
-    }, 10500);
+    }, 24000);
 }
 
 /* =====================================================
@@ -3225,8 +3272,8 @@ function runBathroomBreak() {
         }
         later(() => {
             if (state.inBathroom && !state.melted) say(randomItem(PHRASES.banheiroDurante));
-        }, 3200);
-    }, 2100);
+        }, 13000);
+    }, 13000);
 
     // Descarga e alívio.
     later(() => {
@@ -3246,9 +3293,9 @@ function runBathroomBreak() {
         character.classList.add("is-waddling");
         moveRandomly(2200);
         later(() => character.classList.remove("is-waddling"), 2300);
-    }, 8200);
+    }, 39000);
 
-    return 11200;
+    return 48000;
 }
 
 function endBathroom() {
@@ -3296,7 +3343,7 @@ function runFart() {
             say(randomItem(PHRASES.pum));
         }
     }, 650);
-    return 5200;
+    return 9000;
 }
 
 /* =====================================================
@@ -3377,7 +3424,7 @@ function runMeal(ctx) {
         if (state.melted || !state.atTable) return;
         flashExpression("grumpy", 3000);
         say(randomItem(PHRASES.refeicaoCelular));
-    }, 5200);
+    }, 13000);
 
     // Espiadinha escondida no celular embaixo da mesa.
     later(() => {
@@ -3395,7 +3442,7 @@ function runMeal(ctx) {
                 ]));
             }
         }, 2100);
-    }, 9800);
+    }, 26000);
 
     // Repeteco!
     later(() => {
@@ -3403,7 +3450,7 @@ function runMeal(ctx) {
         flashExpression("euphoric", 2600);
         spawnProp("🐟", { offsetX: 0, bottom: 148, duration: 2600, size: 42 });
         say(randomItem(PHRASES.refeicaoRepeteco));
-    }, 14200);
+    }, 39000);
 
     // Termina, levanta da mesa e volta à vida.
     later(() => {
@@ -3420,9 +3467,9 @@ function runMeal(ctx) {
         character.classList.add("is-waddling");
         moveRandomly(2200);
         later(() => character.classList.remove("is-waddling"), 2300);
-    }, 18800);
+    }, 52000);
 
-    return 19800;
+    return 60000;
 }
 
 function endMeal() {
@@ -3574,27 +3621,37 @@ function behaviorTick() {
                     "Sono de adolescente é sagrado, mas a fome venceu."
                 ]), 4200);
             }
-            scheduleNextBehavior(4200);
+            scheduleNextBehavior(Math.max(16000,
+                state.bubbleUntil - Date.now() + rand(6000, 9000)));
             return;
         }
         if (Math.random() < 0.45) {
             say(randomItem(PHRASES.sonoProfundo), 3800);
             spawnProp("💤", { mode: "float", offsetX: 65, size: 26 });
         }
-        scheduleNextBehavior(rand(7000, 11500));
+        scheduleNextBehavior(rand(16000, 22000));
         return;
     }
 
     // Lembretes de saúde têm prioridade, mas nunca interrompem
     // estados críticos (a função adia sozinha nesses casos).
     if (checkHealthReminders()) {
-        scheduleNextBehavior(rand(7000, 9000));
+        scheduleNextBehavior(Math.max(16000,
+            state.bubbleUntil - Date.now() + rand(6000, 9000)));
         return;
     }
 
     if (shouldSleep(ctx)) {
         const routineMs = goToSleep(ctx);
-        scheduleNextBehavior(routineMs + rand(3500, 5500));
+        scheduleNextBehavior(routineMs + rand(7000, 10000));
+        return;
+    }
+
+    // Se ainda não sabe o nome, pergunta num momento natural
+    // (depois de um tempinho de página aberta, sem insistir).
+    if (maybeAskUserName()) {
+        scheduleNextBehavior(Math.max(16000,
+            state.bubbleUntil - Date.now() + rand(6000, 9000)));
         return;
     }
 
@@ -3604,8 +3661,8 @@ function behaviorTick() {
     // atual terminou de ser lida, com uma pausa de respiro.
     const bubbleWait = state.bubbleUntil - Date.now();
     scheduleNextBehavior(Math.max(
-        duration + rand(2600, 5000),
-        bubbleWait + rand(2200, 4200)
+        duration + rand(6000, 9000),
+        bubbleWait + rand(6000, 9000)
     ));
 }
 
@@ -3704,6 +3761,8 @@ function explode(cause = "cliques") {
     clearTimeout(state.behaviorTimeout);
     clearTimeout(state.expressionTimeout);
     clearRoutine();
+    clearNameAsk();
+    state.nextNameAskAt = Date.now() + 10 * 60 * 1000;
     endBathroom();
     endMeal();
     hideBed();
@@ -3776,9 +3835,10 @@ function restoreFromMelt() {
         ? randomItem(PHRASES.renasceuMetralhadora)
         : state.lastExplosionCause === "beta"
             ? randomItem(PHRASES.renasceuBeta)
-            : randomItem(PHRASES.renasceu), 5600);
+            : randomItem(PHRASES.renasceu), 0, { replace: true });
     state.lastExplosionCause = null;
-    scheduleNextBehavior(5200);
+    scheduleNextBehavior(Math.max(16000,
+        state.bubbleUntil - Date.now() + rand(6000, 9000)));
 }
 
 /* =====================================================
@@ -3796,7 +3856,7 @@ function enterGunmanMode() {
     gunmanElement.classList.add("is-visible");
     meltHintText.innerHTML =
         "🔫 Ele tá ARMADO. Escreve <strong>\"caguei\"</strong> e pede desculpas. AGORA.";
-    say(randomItem(PHRASES.metralhadoraEntrada), 6500);
+    say(randomItem(PHRASES.metralhadoraEntrada), 0, { replace: true });
     setTimeout(() => fireWarningShots(true), 900);
 }
 
@@ -3841,7 +3901,7 @@ function fireWarningShots(first = false) {
     if (!first) {
         const lines = PHRASES.metralhadora;
         const line = lines[Math.min(state.gunmanShots - 2, lines.length - 1)];
-        say(line, 5600);
+        say(line, 0, { replace: true });
     }
 }
 
@@ -3884,7 +3944,7 @@ function handleCharacterInteraction() {
             return;
         }
         flashExpression("grumpy", 2200);
-        say(randomItem(PHRASES.banheiroClique));
+        say(randomItem(PHRASES.banheiroClique), 0, { replace: true });
         return;
     }
 
@@ -3897,7 +3957,7 @@ function handleCharacterInteraction() {
             return;
         }
         flashExpression("grumpy", 2000);
-        say(randomItem(PHRASES.refeicaoClique));
+        say(randomItem(PHRASES.refeicaoClique), 0, { replace: true });
         return;
     }
 
@@ -3916,7 +3976,7 @@ function handleCharacterInteraction() {
             `Aura+ subindo a cada clique${nameTag()}.`,
             `Você clicando em mim é meu evento favorito do dia.`,
             `Continua${nameTag()}. Eu finjo que não, mas adoro.`
-        ]), 3600);
+        ]), 0, { replace: true });
         return;
     }
 
@@ -3936,26 +3996,26 @@ function handleCharacterInteraction() {
 
     if (state.annoyance >= 85) {
         setExpression("grumpy");
-        say(randomItem(PHRASES.avisoExplosao), 3800);
+        say(randomItem(PHRASES.avisoExplosao), 0, { replace: true });
     } else if (state.annoyance >= 60) {
         setExpression("grumpy");
-        say(randomItem(PHRASES.irritadoClique), 3800);
+        say(randomItem(PHRASES.irritadoClique), 0, { replace: true });
     } else if (state.clicks >= 4) {
         flashExpression("surprised", 1500);
         say(randomItem([
             "Ei! Quantas vezes você vai clicar?! 🐧",
             "Clicar em pinguim não dá prêmio, sabia?",
             "Isso aí é carinho ou é teste de paciência?"
-        ]), 3400);
+        ]), 0, { replace: true });
     } else if (Math.random() < 0.5) {
         flashExpression("happy", 1600);
         say(randomItem([
             "Tá, tá. Um clique eu até aceito.",
             "Opa. Carinho detectado. Não acostuma.",
             "Grasn. Continue... com moderação."
-        ]), 3000);
+        ]), 0, { replace: true });
     } else {
-        say(contextPhrase(ctx), 3400);
+        say(contextPhrase(ctx), 0, { replace: true });
     }
 }
 
@@ -4187,6 +4247,10 @@ function activateBestFriend() {
     state.annoyance = 0;
     state.clicks = 0;
     saveMemory();
+    clearNameAsk();
+    if (!userName()) {
+        state.nextNameAskAt = Date.now() + rand(2, 4) * 60 * 1000;
+    }
     updateMood();
 
     character.classList.add("is-dancing");
@@ -4201,25 +4265,132 @@ function activateBestFriend() {
         : state.memory.calledBeta
             ? `Você falou a frase... depois de me chamar de beta. Tá${nameTag()}. Te perdoo, MOGADO. Melhor amigo de novo. Não abusa. 💖`
             : `Você... você falou a frase. "Penguh é aura+". Tá${nameTag()}. Você é meu melhor amigo agora. Sem volta. 💖`,
-        6200);
+        0, { replace: true });
 }
 
 const NAME_BLOCKLIST = new Set([
     "melhor", "pior", "um", "uma", "seu", "sua", "fa", "gamer",
-    "noob", "adulto", "adolescente", "pinguim", "penguh"
+    "noob", "adulto", "adolescente", "pinguim", "penguh",
+    "caguei", "beta", "betinha", "aura", "oi", "ola", "eai", "opa",
+    "hey", "hello", "sim", "nao", "nada", "anonimo", "anonima",
+    "misterioso", "misteriosa", "segredo", "depois", "obrigado",
+    "obrigada", "valeu", "tchau", "adeus", "bom", "boa", "noite",
+    "tarde", "dia", "tudo", "bem", "quero", "dica", "jogo", "ps5",
+    "xbox", "voce", "eu", "ele", "ela", "isso", "esse", "essa",
+    "este", "esta", "meu", "minha", "porque", "quando", "onde",
+    "qual", "quem", "como", "ajuda", "peixe", "fome", "sono",
+    "danca", "sexta", "segunda"
 ]);
 
-function captureUserName(message) {
-    const match = message.match(
-        /(?:meu nome (?:é|e)|me chama de|pode me chamar de|eu sou (?:o|a))\s+([A-Za-zÀ-ÿ]{2,20})/i
-    );
-    if (!match) return null;
-    const name = match[1];
+const DEFAULT_CHAT_PLACEHOLDER =
+    "Fala alguma coisa... ou pede uma dica de jogo, noob";
+
+function clearNameAsk() {
+    state.awaitingName = false;
+    state.awaitingNameUntil = 0;
+    if (chatInput) chatInput.placeholder = DEFAULT_CHAT_PLACEHOLDER;
+}
+
+function cleanCapturedName(rawName) {
+    if (!rawName) return null;
+    const name = rawName.trim();
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'-]{1,19}$/.test(name)) {
+        return null;
+    }
     if (NAME_BLOCKLIST.has(normalizeText(name))) return null;
+    if (name === name.toUpperCase() || name === name.toLowerCase()) {
+        return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    }
+    return name;
+}
+
+function captureUserName(message) {
+    let rawName = null;
+    const explicit = message.match(
+        /(?:meu nome (?:é|e)|me chama de|pode me chamar de|(?:eu )?sou (?:o|a))\s+([A-Za-zÀ-ÿ'-]{2,20})/i
+    );
+    if (explicit) {
+        rawName = explicit[1];
+    } else if (state.awaitingName) {
+        // Resposta à pergunta: nome solto ("Cassio", "Cassio Faria")
+        // ou curtinha ("sou Cassio", "é Cassio"). Frase longa não é nome.
+        const bare = message.trim().replace(/[.!?]+$/, "");
+        const bareMatch = bare.match(
+            /^(?:sou|é|e)?\s*([A-Za-zÀ-ÿ'-]{2,20})(?:\s+([A-Za-zÀ-ÿ'-]{2,20}))?$/i
+        );
+        if (bareMatch) rawName = bareMatch[1];
+    }
+
+    const name = cleanCapturedName(rawName);
+    if (!name) return null;
     const previous = state.memory.name;
     state.memory.name = name;
     saveMemory();
+    clearNameAsk();
     return { name, previous };
+}
+
+function isNameRefusal(message) {
+    const text = normalizeText(message);
+    return /\b(nao quero|nao vou|prefiro nao|anonimo|anonima|segredo|deixa pra la|depois eu falo)\b/.test(text);
+}
+
+/* Ele pergunta o nome ativamente, num momento natural, depois
+   de um tempinho de página aberta. Se ignorarem, não insiste:
+   tenta de novo bem depois, no máximo duas vezes por visita. */
+function askUserName() {
+    state.awaitingName = true;
+    state.awaitingNameUntil = Date.now() + 4 * 60 * 1000;
+    state.nameAskCount += 1;
+    state.nextNameAskAt = state.awaitingNameUntil +
+        rand(10, 15) * 60 * 1000;
+    if (chatInput) {
+        chatInput.placeholder = "Digita seu nome aqui...";
+    }
+    flashExpression(state.bestFriend ? "happy" : "surprised", 3000);
+    say(state.bestFriend
+        ? randomItem([
+            "Melhor amigo, eu nem sei seu nome ainda! Me conta? Digita aí embaixo, vai.",
+            "Como vou tatuar seu nome no gelo se você não me conta? Qual é, melhor amigo?"
+        ])
+        : randomItem([
+            "E aí... qual seu nome mesmo? Digita aí embaixo. Prometo não zoar. Mentira, talvez zoe um pouco.",
+            "Ei, plateia. Você tem nome ou é só um vulto clicando em mim? Digita aí embaixo.",
+            "Pergunta séria, rara: como você se chama? Responde no chat. Prometo guardar no gelo."
+        ]));
+}
+
+function maybeAskUserName() {
+    if (userName()) {
+        if (state.awaitingName) clearNameAsk();
+        return false;
+    }
+    if (state.melted || state.exploding || state.isSleeping ||
+        state.inBathroom || state.atTable ||
+        state.bedState === "making" || state.bedState === "jumping") {
+        return false;
+    }
+
+    const now = Date.now();
+    if (state.awaitingName) {
+        if (now <= state.awaitingNameUntil) return false;
+        clearNameAsk();
+        state.nextNameAskAt = now + rand(10, 15) * 60 * 1000;
+        say(state.bestFriend
+            ? "Tá bom, melhor amigo misterioso. Quando quiser me contar seu nome, eu tô aqui."
+            : randomItem([
+                "Tá, fica anônimo então, misterioso. Eu chamo de plateia mesmo.",
+                "Sem nome? Beleza, senhor mistério. Não vou insistir. Muito."
+            ]));
+        return true;
+    }
+
+    if (state.nameAskCount >= 2 || now < state.nextNameAskAt ||
+        now < state.bubbleUntil) {
+        return false;
+    }
+    askUserName();
+    return true;
 }
 
 function getBestFriendResponse(message, ctx = getContext()) {
@@ -4298,6 +4469,8 @@ function handleBetaInsult() {
     state.memory.bestFriendSince = null;
     saveMemory();
 
+    clearNameAsk();
+    state.nextNameAskAt = Date.now() + 15 * 60 * 1000;
     state.annoyance = 100;
     state.exploding = true;
     state.lastInteraction = Date.now();
@@ -4308,10 +4481,10 @@ function handleBetaInsult() {
     updateMood();
     setExpression("grumpy");
     character.classList.add("is-furious");
-    say(randomItem(wasBestFriend ? PHRASES.betaTraicao : PHRASES.betaFurioso), 1700);
+    say(randomItem(wasBestFriend ? PHRASES.betaTraicao : PHRASES.betaFurioso), 0, { replace: true });
 
-    // Um instante de fúria... e BOOM.
-    setTimeout(() => explode("beta"), 1500);
+    // Fúria com tempo de leitura... e BOOM.
+    setTimeout(() => explode("beta"), 6500);
     return true;
 }
 
@@ -4333,7 +4506,7 @@ function handleChatMessage(rawMessage) {
     }
 
     if (!message) {
-        say("Você digitou nada. Finalmente um assunto à minha altura. 🐧", 3000);
+        say("Você digitou nada. Finalmente um assunto à minha altura. 🐧", 0, { replace: true });
         return false;
     }
 
@@ -4360,13 +4533,33 @@ function handleChatMessage(rawMessage) {
 
     const ctx = getContext();
 
+    if (state.awaitingName && isNameRefusal(message)) {
+        clearNameAsk();
+        state.nextNameAskAt = Date.now() + rand(10, 15) * 60 * 1000;
+        flashExpression(state.bestFriend ? "happy" : "bored", 2600);
+        say(state.bestFriend
+            ? "Tudo bem, melhor amigo. Seu nome, suas regras. Eu espero."
+            : "Tá, fica anônimo então, misterioso. Segredo guardado... por enquanto.",
+            0, { replace: true });
+        return true;
+    }
+
     const nameCapture = captureUserName(message);
     if (nameCapture) {
-        flashExpression(state.bestFriend ? "euphoric" : "happy", 2400);
+        flashExpression(state.bestFriend ? "euphoric" : "happy", 3000);
         say(state.bestFriend
-            ? `${nameCapture.name}! Nome lindo. Vou tatuar no gelo, ${nameCapture.name}.`
-            : `${nameCapture.name}, né? Anotado no meu caderno de plateia. Não que eu vá lembrar... (vou sim)`,
-            4600);
+            ? randomItem([
+                `${nameCapture.name}! Nome lindo. Vou tatuar no gelo, ${nameCapture.name}. 💖`,
+                `Agora sim, ${nameCapture.name}! Melhor amigo com nome e tudo. Aura+ subindo.`
+            ])
+            : nameCapture.previous && nameCapture.previous !== nameCapture.name
+                ? `Trocou pra ${nameCapture.name}? Tá, atualizei meu caderno de plateia. Não erra de novo.`
+                : randomItem([
+                    `${nameCapture.name}, né? Anotado no meu caderno de plateia. Não que eu vá lembrar... (vou sim)`,
+                    `${nameCapture.name}! Pronto, agora você tem nome no meu iglu. Não abusa da intimidade.`,
+                    `Então é ${nameCapture.name}. Vou lembrar. Pinguim não esquece, infelizmente pra você.`
+                ]),
+            0, { replace: true });
         return true;
     }
 
@@ -4412,7 +4605,7 @@ function handleChatMessage(rawMessage) {
         }
     }
 
-    say(response, 5200);
+    say(response, 0, { replace: true });
     return true;
 }
 
@@ -4459,7 +4652,7 @@ document.addEventListener("visibilitychange", () => {
             "Ah, você voltou. Eu nem percebi. Mentira, percebi.",
             "Voltou? Eu continuei vivendo sem você. Foi ótimo.",
             "Opa. A plateia retornou. O show continua."
-        ]), 3800);
+        ]), 0, { replace: true });
     }
 });
 
@@ -4625,12 +4818,12 @@ function initPenguh() {
 
     if (shouldSleep(ctx)) {
         goToSleep(ctx, { silent: true });
-        scheduleNextBehavior(rand(4500, 7500));
+        scheduleNextBehavior(rand(14000, 20000));
     } else if (ctx.meal && Math.random() < 0.82) {
         // Entrou na hora da refeição? Provavelmente ele já está na mesa.
         applyMoodExpression(ctx);
         const mealMs = runMeal(ctx);
-        scheduleNextBehavior(mealMs + rand(3000, 5000));
+        scheduleNextBehavior(mealMs + rand(7000, 10000));
         if (state.pendingWelcome) {
             setTimeout(() => {
                 if (!state.pendingWelcome || state.melted) return;
