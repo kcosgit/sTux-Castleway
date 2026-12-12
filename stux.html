@@ -534,29 +534,6 @@
       box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
     }
 
-    .penguh-stage-hint {
-      position: absolute;
-      z-index: 13;
-      left: 50%;
-      bottom: calc(var(--penguh-chat-reserve) + 4px);
-      width: max-content;
-      max-width: calc(100% - 24px);
-      padding: 6px 14px;
-      border: 2px solid rgba(16, 26, 33, .85);
-      border-radius: 999px;
-      background: rgba(11, 21, 38, .78);
-      color: #ffffff;
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      transform: translateX(-50%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
 
     /* ================= PERSONAGEM ================= */
 
@@ -2213,10 +2190,6 @@
       .penguh-layer--mid { height: min(21cqh, 165px); }
       .penguh-layer--near { height: min(15cqh, 120px); }
 
-      .penguh-stage-hint {
-        font-size: 10.5px;
-        padding: 4px 10px;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3028,9 +3001,6 @@
         </svg>
       </div>
 
-      <div class="penguh-stage-hint">
-        Ele já estava vivendo antes de você chegar. Clique por sua conta e risco.
-      </div>
       <div class="penguh-ground" aria-hidden="true"></div>
     </section>
 
